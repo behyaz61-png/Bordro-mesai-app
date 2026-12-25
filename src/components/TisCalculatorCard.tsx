@@ -1,0 +1,625 @@
+import { useEffect, useMemo, useState } from 'react';
+import { FileSpreadsheet, CheckCircle2, ArrowRightLeft, Sparkles, CalendarCheck2, Trash2 } from 'lucide-react';
+import type { AppData } from '@/lib/types';
+import { MONTH_NAMES, fmtTL } from '@/lib/storage';
+import {
+  buildTisUpdatedSettings,
+  computeTisRetroactiveDiff,
+  formatStampRatePct,
+  hourlyGrossForMonth,
+  monthKey,
+  nextMonthKey,
+  parseMonthKey,
+  socialForMonth,
+  type TisOrder,
+} from '@/lib/payroll';
+
+interface Props {
+  year: number;
+  data: AppData;
+  setData: (d: AppData) => void;
+  privacyOn: boolean;
+}
+
+export default function TisCalculatorCard({ year, data, setData, privacyOn }: Props) {
+  const s = data.settings;
+  const now = new Date();
+
+  // Build continuous cross-year month options independent of the YearTab filter
+  const monthOptions = useMemo(() => {
+    const years = new Set<number>([
+      year,
+      now.getFullYear(),
+      now.getFullYear() + 1,
+    ]);
+    const collectKeyYear = (k: string) => {
+      const y = Number(k.slice(0, 4));
+      if (!isNaN(y) && y >= 2000 && y <= 2100) years.add(y);
+    };
+    Object.keys(data.entries).forEach(collectKeyYear);
+    Object.keys(s.hourlyGrossHistory ?? {}).forEach(collectKeyYear);
+    Object.keys(s.monthlySocialHistory ?? {}).forEach(collectKeyYear);
+    Object.keys(s.monthlyInKindBenefits ?? {}).forEach(collectKeyYear);
+    Object.keys(s.monthlyCashBenefits ?? {}).forEach(collectKeyYear);
+    Object.keys(s.monthlyTisDiff ?? {}).forEach(collectKeyYear);
+
+    const minY = Math.min(...years);
+    const maxY = Math.max(...years) + 1;
+    const list: { key: string; year: number; month: number; label: string }[] = [];
+    for (let y = minY; y <= maxY; y++) {
+      for (let m = 0; m < 12; m++) {
+        list.push({
+          key: monthKey(y, m),
+          year: y,
+          month: m,
+          label: `${MONTH_NAMES[m]} ${y}`,
+        });
+      }
+    }
+    return list;
+  }, [year, data.entries, s]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [startKey, setStartKey] = useState(() => monthKey(year, 0));
+  const [endKey, setEndKey] = useState(() => monthKey(year, now.getMonth()));
+  const [paymentKey, setPaymentKey] = useState(() =>
+    nextMonthKey(monthKey(year, now.getMonth())),
+  );
+
+  const startParsed = useMemo(() => parseMonthKey(startKey), [startKey]);
+
+  const initialBaseRate = hourlyGrossForMonth(s, startParsed.year, startParsed.month);
+  const initialSocial = socialForMonth(s, startParsed.year, startParsed.month);
+
+  const [baseRateStr, setBaseRateStr] = useState(() =>
+    initialBaseRate > 0 ? String(initialBaseRate) : '',
+  );
+  const [flatStr, setFlatStr] = useState('');
+  const [pctStr, setPctStr] = useState('');
+  const [order, setOrder] = useState<TisOrder>('flat_then_pct');
+
+  const [newFuelStr, setNewFuelStr] = useState(() =>
+    initialSocial.fuelAssist > 0 ? String(initialSocial.fuelAssist) : '',
+  );
+  const [newChildStr, setNewChildStr] = useState(() =>
+    initialSocial.childAssistAmount > 0 ? String(initialSocial.childAssistAmount) : '',
+  );
+  const [benefitsPctStr, setBenefitsPctStr] = useState('');
+  const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
+
+  // Sync baseline values only when startKey changes (independent of YearTab filter)
+  useEffect(() => {
+    const { year: sy, month: sm } = parseMonthKey(startKey);
+    const r = hourlyGrossForMonth(s, sy, sm);
+    const soc = socialForMonth(s, sy, sm);
+    setBaseRateStr(r > 0 ? String(r) : '');
+    setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
+    setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
+  }, [startKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const parseNum = (v: string) => {
+    const n = Number(v.replace(',', '.'));
+    return isNaN(n) || n < 0 ? 0 : n;
+  };
+
+  const baseRate = parseNum(baseRateStr);
+  const flatIncrease = parseNum(flatStr);
+  const pctIncrease = parseNum(pctStr);
+  const newFuelAssist = parseNum(newFuelStr);
+  const newChildAssistAmount = parseNum(newChildStr);
+  const benefitsPctIncrease = parseNum(benefitsPctStr);
+
+  const safeEndKey = endKey < startKey ? startKey : endKey;
+
+  const mask = (n: number) => (privacyOn ? '••••••' : fmtTL(n));
+
+  const diff = useMemo(
+    () =>
+      computeTisRetroactiveDiff({
+        startKey,
+        endKey: safeEndKey,
+        paymentKey,
+        baseRate,
+        flatIncrease,
+        pctIncrease,
+        order,
+        newChildAssistAmount,
+        newFuelAssist,
+        benefitsPctIncrease,
+        settings: s,
+        entries: data.entries,
+      }),
+    [
+      startKey,
+      safeEndKey,
+      paymentKey,
+      baseRate,
+      flatIncrease,
+      pctIncrease,
+      order,
+      newChildAssistAmount,
+      newFuelAssist,
+      benefitsPctIncrease,
+      s,
+      data.entries,
+    ],
+  );
+
+  const rateDelta = diff.newHourlyRate - baseRate;
+  const effectiveRaisePct = baseRate > 0 ? (rateDelta / baseRate) * 100 : 0;
+
+  const payParsed = parseMonthKey(paymentKey);
+  const paymentLabel = `${MONTH_NAMES[payParsed.month]} ${payParsed.year}`;
+
+  const applyPctToSocialAids = () => {
+    if (pctIncrease <= 0) return;
+    const { year: sy, month: sm } = parseMonthKey(startKey);
+    const soc = socialForMonth(s, sy, sm);
+    const factor = 1 + pctIncrease / 100;
+    setNewFuelStr((soc.fuelAssist * factor).toFixed(2));
+    setNewChildStr((soc.childAssistAmount * factor).toFixed(2));
+    setBenefitsPctStr(String(pctIncrease));
+  };
+
+  const handleApplyPermanent = () => {
+    const params = {
+      startKey,
+      endKey: safeEndKey,
+      paymentKey,
+      baseRate,
+      flatIncrease,
+      pctIncrease,
+      order,
+      newChildAssistAmount,
+      newFuelAssist,
+      benefitsPctIncrease,
+      settings: s,
+      entries: data.entries,
+    };
+    const nextSettings = buildTisUpdatedSettings(params, diff);
+    setData({ ...data, settings: nextSettings });
+    setBaseRateStr(String(Number(diff.newHourlyRate.toFixed(4))));
+    setFlatStr('');
+    setPctStr('');
+
+    const sP = parseMonthKey(startKey);
+    const eP = parseMonthKey(safeEndKey);
+    const rangeLabel =
+      startKey === safeEndKey
+        ? `${MONTH_NAMES[sP.month]} ${sP.year}`
+        : `${MONTH_NAMES[sP.month]} ${sP.year} – ${MONTH_NAMES[eP.month]} ${eP.year}`;
+    setAppliedMsg(
+      `${rangeLabel} dönemine yeni ücret (${diff.newHourlyRate.toFixed(2)} TL) ve artışlar uygulandı; TİS farkı vergilendirmesi ${paymentLabel} bordrosuna işlendi.`,
+    );
+    setTimeout(() => setAppliedMsg(null), 5000);
+  };
+
+  const appliedTisEntries = Object.entries(s.monthlyTisDiff ?? {}).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+
+  const removeAppliedTisDiff = (k: string) => {
+    const next = { ...(s.monthlyTisDiff ?? {}) };
+    delete next[k];
+    setData({
+      ...data,
+      settings: {
+        ...s,
+        monthlyTisDiff: next,
+      },
+    });
+  };
+
+  return (
+    <section className="bg-card rounded-2xl shadow-sm border-l-4 border-claret overflow-hidden">
+      <div className="px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-xl bg-claret-light text-claret flex items-center justify-center shrink-0">
+          <FileSpreadsheet size={16} />
+        </div>
+        <div>
+          <h3 className="text-xs font-bold text-claret">
+            Toplu Sözleşme (TİS) Zam & Fark Hesaplayıcı
+          </h3>
+          <p className="text-[10px] text-slate-400 mt-0.5">
+            Yıllar arası kesintisiz seçim, karma zam ve imza ayı vergilendirmesi
+          </p>
+        </div>
+      </div>
+
+      <div className="px-4 py-4 space-y-3.5">
+        {/* Continuous cross-year range */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>
+            <label className="text-[11px] font-medium text-slate-600 block mb-1">
+              Başlangıç Ayı
+            </label>
+            <select
+              value={startKey}
+              onChange={(e) => {
+                const nextStart = e.target.value;
+                setStartKey(nextStart);
+                if (endKey < nextStart) {
+                  setEndKey(nextStart);
+                  if (paymentKey < nextStart) {
+                    setPaymentKey(nextMonthKey(nextStart));
+                  }
+                }
+              }}
+              className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+            >
+              {monthOptions.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-[11px] font-medium text-slate-600 block mb-1">
+              Bitiş Ayı
+            </label>
+            <select
+              value={safeEndKey}
+              onChange={(e) => {
+                const nextEnd = e.target.value;
+                setEndKey(nextEnd);
+                if (paymentKey < nextEnd) {
+                  setPaymentKey(nextMonthKey(nextEnd));
+                }
+              }}
+              className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+            >
+              {monthOptions.map((opt) => (
+                <option key={opt.key} value={opt.key} disabled={opt.key < startKey}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Payment (İmza / Tahakkuk) month */}
+        <div className="rounded-xl bg-primary-light/50 border border-primary/20 p-2.5 space-y-1.5">
+          <label className="text-[11px] font-semibold text-primary flex items-center gap-1.5">
+            <CalendarCheck2 size={13} /> Farkın Ödeneceği (İmza) Ay
+          </label>
+          <select
+            value={paymentKey}
+            onChange={(e) => setPaymentKey(e.target.value)}
+            className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          >
+            {monthOptions.map((opt) => (
+              <option key={opt.key} value={opt.key} disabled={opt.key < startKey}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <p className="text-[10px] text-slate-500 leading-snug">
+            Seçili dönem farklarının gelir vergisi matrahı <strong>{paymentLabel}</strong> kümülatif matrahının üzerine eklenir{payParsed.month === 0 ? ' (Ocak ayında yıllık matrah sıfırlandığı için %15 diliminden başlar).' : '.'}
+          </p>
+        </div>
+
+        {/* Karma Zam inputs */}
+        <div className="grid grid-cols-3 gap-2">
+          <div>
+            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+              Baz Saatlik (TL)
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              value={baseRateStr}
+              onChange={(e) => setBaseRateStr(e.target.value)}
+              placeholder="0"
+              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+              Seyyanen (+TL)
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              value={flatStr}
+              onChange={(e) => setFlatStr(e.target.value)}
+              placeholder="0,00"
+              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+              Yüzdelik (+%)
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.1"
+              value={pctStr}
+              onChange={(e) => setPctStr(e.target.value)}
+              placeholder="0"
+              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+            />
+          </div>
+        </div>
+
+        {/* Operation order */}
+        <div>
+          <label className="text-[11px] font-medium text-slate-600 flex items-center gap-1 mb-1.5">
+            <ArrowRightLeft size={11} /> Karma Zam İşlem Sırası
+          </label>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setOrder('flat_then_pct')}
+              className={`rounded-xl border px-2.5 py-2 text-[11px] leading-tight font-medium transition active:scale-95 ${
+                order === 'flat_then_pct'
+                  ? 'bg-claret text-white border-claret'
+                  : 'bg-white border-slate-200 text-slate-600'
+              }`}
+            >
+              Önce Seyyanen TL + Sonra % Zam
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrder('pct_then_flat')}
+              className={`rounded-xl border px-2.5 py-2 text-[11px] leading-tight font-medium transition active:scale-95 ${
+                order === 'pct_then_flat'
+                  ? 'bg-claret text-white border-claret'
+                  : 'bg-white border-slate-200 text-slate-600'
+              }`}
+            >
+              Önce % Zam + Sonra Seyyanen TL
+            </button>
+          </div>
+        </div>
+
+        {/* New rate preview */}
+        <div className="rounded-xl bg-primary-light/60 border border-primary/20 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] uppercase tracking-wide text-primary font-semibold">
+              Yeni Saatlik Brüt Ücret
+            </p>
+            <p className="num text-base font-bold text-slate-900 mt-0.5">
+              {mask(diff.newHourlyRate)} TL/saat
+            </p>
+          </div>
+          <div className="text-right text-[11px]">
+            <p className="num font-bold text-gain">
+              +{mask(Math.max(0, rateDelta))} TL
+            </p>
+            <p className="num text-[10px] text-slate-500">
+              Efektif: %{effectiveRaisePct.toFixed(1)}
+            </p>
+          </div>
+        </div>
+
+        {/* Social aid updates */}
+        <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-slate-700">
+              Sosyal Yardım Artışları (Opsiyonel)
+            </span>
+            {pctIncrease > 0 && (
+              <button
+                type="button"
+                onClick={applyPctToSocialAids}
+                className="flex items-center gap-1 rounded-lg bg-primary-light px-2 py-1 text-[10px] font-semibold text-primary active:scale-95 transition"
+              >
+                <Sparkles size={11} /> %{pctIncrease} Uygula
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="text-[10px] text-slate-500 block mb-1">
+                Yakacak (Brüt)
+              </label>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                value={newFuelStr}
+                onChange={(e) => setNewFuelStr(e.target.value)}
+                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-500 block mb-1">
+                Çocuk / Kişi
+              </label>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                value={newChildStr}
+                onChange={(e) => setNewChildStr(e.target.value)}
+                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-500 block mb-1">
+                Yan Hak (+%)
+              </label>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.1"
+                value={benefitsPctStr}
+                onChange={(e) => setBenefitsPctStr(e.target.value)}
+                placeholder="0"
+                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Retroactive difference breakdown */}
+        <div className="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">Normal Çalışma Farkı</span>
+            <span className="num font-medium text-slate-800">+{mask(diff.normalGrossDiff)} TL</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">İkramiye Farkı</span>
+            <span className="num font-medium text-slate-800">+{mask(diff.bonusGrossDiff)} TL</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">Fazla Mesai Farkı</span>
+            <span className="num font-medium text-slate-800">+{mask(diff.overtimeGrossDiff)} TL</span>
+          </div>
+          {diff.nightGrossDiff !== 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-600">Gece Vardiyası Farkı</span>
+              <span className="num font-medium text-slate-800">+{mask(diff.nightGrossDiff)} TL</span>
+            </div>
+          )}
+          {diff.socialGrossDiff !== 0 && (
+            <div className="flex items-center justify-between">
+              <span className="text-slate-600">Sosyal Yardım Farkı</span>
+              <span className="num font-medium text-slate-800">
+                {diff.socialGrossDiff >= 0 ? '+' : '−'}
+                {mask(Math.abs(diff.socialGrossDiff))} TL
+              </span>
+            </div>
+          )}
+          <div className="flex items-center justify-between border-t border-slate-200/80 pt-1.5 mt-1">
+            <span className="font-semibold text-slate-800">Toplam Brüt TİS Farkı</span>
+            <span className="num font-bold text-primary">+{mask(diff.totalGrossDiff)} TL</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">SGK & İşsizlik + Sendika</span>
+            <span className="num font-medium text-loss">
+              −{mask(diff.totalSgkAndUnempDiff + diff.totalUnionDiff)} TL
+            </span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">
+              Gelir Vergisi ({paymentLabel} · {diff.paymentBracketLabel})
+            </span>
+            <span className="num font-medium text-loss">−{mask(diff.diffIncomeTax)} TL</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">Damga Vergisi (%{formatStampRatePct(s)})</span>
+            <span className="num font-medium text-loss">−{mask(diff.diffStampTax)} TL</span>
+          </div>
+          <div className="rounded-lg bg-white border border-slate-200/70 px-2.5 py-2 mt-1 text-[10px] text-slate-500 flex items-center justify-between gap-2">
+            <span>{paymentLabel} Kümülatif Matrah:</span>
+            <span className="num font-semibold text-slate-700">
+              {mask(diff.paymentCumulativeBefore)} → {mask(diff.paymentCumulativeAfter)} TL
+            </span>
+          </div>
+        </div>
+
+        {/* Monthly breakdown */}
+        {diff.months.length > 0 && (
+          <div className="rounded-xl border border-slate-100 overflow-hidden">
+            <table className="w-full text-[11px]">
+              <thead>
+                <tr className="bg-slate-50 text-slate-500">
+                  <th className="text-left font-medium px-3 py-1.5">Dönem</th>
+                  <th className="text-right font-medium px-3 py-1.5">Brüt Fark</th>
+                  <th className="text-right font-medium px-3 py-1.5">Net Fark</th>
+                </tr>
+              </thead>
+              <tbody>
+                {diff.months.map((m) => (
+                  <tr key={m.key} className="border-t border-slate-100">
+                    <td className="px-3 py-1.5 font-medium text-slate-700">
+                      {MONTH_NAMES[m.month]} {m.year}
+                    </td>
+                    <td className="num px-3 py-1.5 text-right text-slate-600">
+                      +{mask(m.grossDiff)} TL
+                    </td>
+                    <td className="num px-3 py-1.5 text-right font-semibold text-gain">
+                      +{mask(m.netDiff)} TL
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Saved TİS diffs */}
+        {appliedTisEntries.length > 0 && (
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 space-y-1.5">
+            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
+              Bordroya İşlenen TİS Farkları
+            </p>
+            {appliedTisEntries.map(([k, item]) => {
+              const p = parseMonthKey(k);
+              return (
+                <div
+                  key={k}
+                  className="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 text-[11px] border border-slate-100"
+                >
+                  <div className="min-w-0">
+                    <span className="font-semibold text-slate-800">
+                      {MONTH_NAMES[p.month]} {p.year}
+                    </span>{' '}
+                    <span className="text-slate-400">({item.label})</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="num font-semibold text-primary">
+                      +{mask(item.grossDiff)} TL
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeAppliedTisDiff(k)}
+                      className="text-loss/70 hover:text-loss p-0.5"
+                      aria-label={`${k} TİS farkını kaldır`}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Summary Banner */}
+      <div className="bg-claret text-white px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-claret-light font-medium">
+              Alınacak Toplam Net TİS Farkı ({paymentLabel})
+            </p>
+            <p className="num text-2xl font-bold mt-0.5">
+              +{mask(diff.totalNetDiff)} TL
+            </p>
+          </div>
+          <div className="text-right text-[11px] space-y-0.5 text-claret-light shrink-0">
+            <p className="num">Brüt Fark: +{mask(diff.totalGrossDiff)} TL</p>
+            <p className="num">{diff.months.length} Aylık Fark</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={diff.newHourlyRate <= 0}
+          onClick={handleApplyPermanent}
+          className="w-full mt-3 flex items-center justify-center gap-2 bg-white text-claret rounded-xl py-2.5 text-xs font-bold active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+        >
+          <CheckCircle2 size={15} />
+          Yeni Ücret ve Artışları Seçili Aylara Uygula
+        </button>
+
+        {appliedMsg && (
+          <p className="mt-2.5 text-[11px] text-emerald-100 bg-white/10 rounded-lg px-2.5 py-1.5 leading-snug animate-fade-in">
+            {appliedMsg}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
