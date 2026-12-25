@@ -1,0 +1,227 @@
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Wallet, Clock, MoonStar, Landmark, PiggyBank, Banknote, Eye, EyeOff } from 'lucide-react';
+import type { AppData, Settings } from '@/lib/types';
+import { MONTH_NAMES, fmtTL } from '@/lib/storage';
+import { computePayroll, taxProgress } from '@/lib/payroll';
+import SeveranceCalculatorCard from '@/components/SeveranceCalculatorCard';
+import YearlyCharts from '@/components/YearlyCharts';
+import YearlyStatsCards from '@/components/YearlyStatsCards';
+import PurchasingPowerCard from '@/components/PurchasingPowerCard';
+import TisCalculatorCard from '@/components/TisCalculatorCard';
+
+interface Props {
+  data: AppData;
+  setData: (d: AppData) => void;
+  refYear: number;
+  refMonth: number;
+  privacyOn: boolean;
+  onTogglePrivacy: () => void;
+}
+
+export default function YearTab({ data, setData, refYear, refMonth, privacyOn, onTogglePrivacy }: Props) {
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const s = data.settings;
+  const isNetSalaryMode = s.salaryType === 'hourly_net' || s.salaryType === 'monthly_net';
+
+  const updateSettings = (patch: Partial<Settings>) => {
+    setData({ ...data, settings: { ...s, ...patch } });
+  };
+
+  const currentTaxRate = useMemo(() => {
+    const activePayroll = computePayroll(refYear, refMonth, data.entries, s);
+    return taxProgress(activePayroll.carried + activePayroll.taxBase, s).rate;
+  }, [refYear, refMonth, data.entries, s]);
+
+  const months = useMemo(
+    () => Array.from({ length: 12 }, (_, m) => computePayroll(year, m, data.entries, s)),
+    [year, data, s],
+  );
+
+  const totals = useMemo(() => {
+    let net = 0, gross = 0, otHours = 0, otGross = 0, nightHours = 0, incomeTax = 0, sgk = 0, exemption = 0;
+    for (const r of months) {
+      net += r.netSalary + r.netDeductions;
+      gross += r.totalGross;
+      otHours += r.overtimeHours;
+      otGross += r.overtimeGross;
+      nightHours += r.nightHours;
+      incomeTax += r.incomeTax - r.taxExemption;
+      sgk += r.sgk + r.unemployment;
+      exemption += r.taxExemption;
+    }
+    return { net, gross, otHours, otGross, nightHours, incomeTax, sgk, exemption };
+  }, [months]);
+
+  const maxNet = Math.max(...months.map((r) => r.netSalary + r.netDeductions), 1);
+  const maxOt = Math.max(...months.map((r) => r.overtimeHours), 1);
+  const hasAnyData = totals.gross > 0;
+
+  const changeYear = (dir: number) => setYear(year + dir);
+
+  return (
+    <div className="pb-2">
+      <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-slate-200 px-4 pb-3 safe-top-pad">
+        <div className="flex items-center justify-between mb-2">
+          <button onClick={() => changeYear(-1)} className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition" aria-label="Önceki yıl">
+            <ChevronLeft size={20} className="text-slate-600" />
+          </button>
+          <p className="text-sm font-semibold text-slate-900">{year} Yıllık Özet</p>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onTogglePrivacy}
+              className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition text-slate-500"
+              aria-label={privacyOn ? 'Tutarları göster' : 'Tutarları gizle'}
+            >
+              {privacyOn ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+            <button onClick={() => changeYear(1)} className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition" aria-label="Sonraki yıl">
+              <ChevronRight size={20} className="text-slate-600" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-4 pt-3 grid grid-cols-2 gap-3">
+        <div className="bg-primary rounded-2xl px-4 py-4 text-white shadow-sm col-span-2 border-b-4 border-claret">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-sky-100 font-medium">
+            <Banknote size={13} /> Yıl Boyunca Toplam Net Kazanç
+          </div>
+          <p className="num text-2xl font-bold mt-1">{fmtTL(totals.net)} TL</p>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-slate-200">
+            <Wallet size={12} className="text-emerald-300" />
+            Toplam Brüt: <span className="num font-semibold">{fmtTL(totals.gross)} TL</span>
+          </div>
+        </div>
+
+        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
+            <Clock size={12} className="text-primary" /> Fazla Mesai
+          </div>
+          <p className="num text-lg font-bold text-slate-900 mt-1">{totals.otHours.toFixed(1)} saat</p>
+          <p className="num text-[11px] text-gain font-semibold">{fmtTL(totals.otGross)} TL</p>
+        </div>
+
+        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
+            <MoonStar size={12} className="text-indigo-400" /> Gece Vardiyası
+          </div>
+          <p className="num text-lg font-bold text-slate-900 mt-1">{totals.nightHours.toFixed(1)} saat</p>
+        </div>
+
+        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
+            <Landmark size={12} className="text-loss" /> Gelir Vergisi (Net)
+          </div>
+          <p className="num text-base font-bold text-loss mt-1">{fmtTL(Math.max(0, totals.incomeTax))} TL</p>
+          <p className="text-[10px] text-slate-400">İstisna: {fmtTL(totals.exemption)} TL</p>
+        </div>
+
+        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
+            <PiggyBank size={12} className="text-loss" /> SGK Kesintisi
+          </div>
+          <p className="num text-base font-bold text-loss mt-1">{fmtTL(totals.sgk)} TL</p>
+        </div>
+      </div>
+
+      <YearlyStatsCards
+        year={year}
+        months={months}
+        settings={s}
+        privacyOn={privacyOn}
+      />
+
+      <YearlyCharts year={year} months={months} privacyOn={privacyOn} showBarChart={false} />
+
+      {!isNetSalaryMode && (
+        <PurchasingPowerCard
+          year={year}
+          months={months}
+          entries={data.entries}
+          settings={s}
+          onUpdateSettings={updateSettings}
+          privacyOn={privacyOn}
+        />
+      )}
+
+      {/* Monthly table */}
+      <div className="px-4 pt-5">
+        <h2 className="text-sm font-semibold text-slate-900 mb-2">Aylık Dağılım</h2>
+        <div className="bg-card rounded-2xl shadow-sm overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-slate-50 text-slate-500">
+                <th className="text-left font-medium px-3 py-2">Ay</th>
+                <th className="text-right font-medium px-3 py-2">Net (TL)</th>
+                <th className="text-right font-medium px-3 py-2">FM (saat)</th>
+                <th className="text-right font-medium px-3 py-2 w-24">Dağılım</th>
+              </tr>
+            </thead>
+            <tbody>
+              {months.map((r, m) => {
+                const hasData = r.totalGross > 0;
+                const earnedNet = r.netSalary + r.netDeductions;
+                return (
+                  <tr key={m} className="border-t border-slate-100">
+                    <td className="px-3 py-2 text-slate-700 font-medium">{MONTH_NAMES[m]}</td>
+                    <td className={`num px-3 py-2 text-right font-semibold ${hasData ? 'text-gain' : 'text-slate-300'}`}>
+                      {hasData ? fmtTL(earnedNet) : '—'}
+                    </td>
+                    <td className={`num px-3 py-2 text-right ${hasData ? 'text-primary' : 'text-slate-300'}`}>
+                      {hasData ? r.overtimeHours.toFixed(1) : '—'}
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-1">
+                        <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden">
+                          {hasData && (
+                            <div
+                              className="h-full bg-primary rounded-full"
+                              style={{ width: `${(earnedNet / maxNet) * 100}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="h-1.5 w-8 bg-slate-100 rounded-full overflow-hidden">
+                          {r.overtimeHours > 0 && (
+                            <div
+                              className="h-full bg-accent rounded-full"
+                              style={{ width: `${(r.overtimeHours / maxOt) * 100}%` }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex gap-4 mt-2 text-[10px] text-slate-400 px-1">
+          <span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded-full bg-primary inline-block" />Net maaş oranı</span>
+          <span className="flex items-center gap-1"><span className="w-4 h-1.5 rounded-full bg-accent inline-block" />Fazla mesai oranı</span>
+        </div>
+        {!hasAnyData && (
+          <p className="text-center text-xs text-slate-400 mt-4">Bu yıl için henüz kayıt girilmemiş.</p>
+        )}
+      </div>
+
+      <div className="px-4 pt-5 space-y-5">
+        <TisCalculatorCard
+          year={year}
+          data={data}
+          setData={setData}
+          privacyOn={privacyOn}
+        />
+        <SeveranceCalculatorCard
+          settings={s}
+          onUpdateSettings={updateSettings}
+          refYear={refYear}
+          refMonth={refMonth}
+          currentTaxRate={currentTaxRate}
+          privacyOn={privacyOn}
+        />
+      </div>
+    </div>
+  );
+}
