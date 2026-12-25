@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#6D1D3A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Mesai Takip" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+    <title>Mesai ve Bordro Takip</title>
+    <meta name="description" content="Günlük mesai, vardiya, yıllık izin ve aylık/yıllık bordro hesaplama ve takip uygulaması." />
+    <meta property="og:title" content="Mesai ve Bordro Takip" />
+    <meta property="og:description" content="Günlük mesai, vardiya, yıllık izin ve aylık/yıllık bordro hesaplama ve takip uygulaması." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+    <script>
+      (function () {
+        var SELECTOR = 'iframe, a[href*="netlify"], [id*="netlify"], [class*="netlify"], [data-netlify-badge]';
+        function isExternal(el) {
+          if (!el || el.nodeType !== 1) return false;
+          var tag = el.tagName;
+          if (tag === 'HTML' || tag === 'HEAD' || tag === 'BODY' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') return false;
+          if (tag === 'VITE-ERROR-OVERLAY') return false;
+          if (el.hasAttribute && el.hasAttribute('data-app-portal')) return false;
+          if (el.closest && el.closest('[data-app-portal="true"]')) return false;
+          var root = document.getElementById('root');
+          return !root || (el !== root && !root.contains(el));
+        }
+        function isFixedCorner(el) {
+          if (!isExternal(el)) return false;
+          var cs = window.getComputedStyle(el);
+          if (cs.position !== 'fixed') return false;
+          if (cs.bottom === 'auto' || cs.right === 'auto') return false;
+          var b = parseFloat(cs.bottom);
+          var r = parseFloat(cs.right);
+          if (isNaN(b) || isNaN(r) || b < 0 || b > 30 || r < 0 || r > 30) return false;
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          if (rect && (rect.width > 340 || rect.height > 140)) return false;
+          return true;
+        }
+        function shouldRemove(el) {
+          if (!isExternal(el)) return false;
+          if (el.matches && el.matches(SELECTOR)) return true;
+          if (isFixedCorner(el)) return true;
+          if (el.textContent && /powered\s+by\s+netlify/i.test(el.textContent) && el.children.length <= 4) return true;
+          return false;
+        }
+        function purge(node) {
+          if (!node || node.nodeType !== 1) return;
+          if (shouldRemove(node)) {
+            node.remove();
+            return;
+          }
+          if (!isExternal(node)) return;
+          if (node.querySelectorAll) {
+            var matches = node.querySelectorAll(SELECTOR);
+            for (var i = 0; i < matches.length; i++) {
+              if (isExternal(matches[i])) matches[i].remove();
+            }
+          }
+          var children = node.children;
+          for (var j = children.length - 1; j >= 0; j--) {
+            purge(children[j]);
+          }
+        }
+        function sweep() {
+          if (!document.body) return;
+          var kids = document.body.children;
+          for (var i = kids.length - 1; i >= 0; i--) {
+            purge(kids[i]);
+          }
+        }
+        var observer = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            var m = mutations[i];
+            if (m.type === 'childList') {
+              for (var j = 0; j < m.addedNodes.length; j++) {
+                purge(m.addedNodes[j]);
+              }
+            } else if (m.type === 'attributes' && m.target) {
+              purge(m.target);
+            }
+          }
+        });
+        observer.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'id', 'href'],
+        });
+        sweep();
+        window.addEventListener('DOMContentLoaded', sweep);
+        window.addEventListener('load', sweep);
+      })();
+    </script>
+  </body>
+</html>
+

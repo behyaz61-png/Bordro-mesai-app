@@ -1,0 +1,6 @@
+{
+  "name": "Mesai ve Bordro Takip",
+  "description": "Günlük mesai, vardiya, yıllık izin ve aylık/yıllık bordro hesaplama ve takip uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
