@@ -1,0 +1,50 @@
+name: Build Android APK and AAB
+on:
+push:
+branches: [ main, master, ana ]
+workflow_dispatch:
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+• 
+name: Setup Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+• 
+name: Setup Java 17
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+• 
+name: Install dependencies and build web
+run: |
+npm install --legacy-peer-deps
+npm run build
+• 
+name: Add Android platform and AdMob config
+run: |
+npx cap add android
+sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4684022422794312~5119886036"/>\n    </application>|g' android/app/src/main/AndroidManifest.xml
+npx cap sync android
+• 
+name: Generate Keystore and Build Signed AAB & Debug APK
+run: |
+cd android
+chmod +x gradlew
+keytool -genkey -v -keystore release-key.jks -alias bordro-key -keyalg RSA -keysize 2048 -validity 10000 -storepass Bordro2026! -keypass Bordro2026! -dname "CN=BordroMesai, OU=App, O=Dev, L=Bursa, ST=Bursa, C=TR"
+./gradlew assembleDebug
+./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/release-key.jks -Pandroid.injected.signing.store.password=Bordro2026! -Pandroid.injected.signing.key.alias=bordro-key -Pandroid.injected.signing.key.password=Bordro2026!
+• 
+name: Upload APK, AAB and Keystore
+uses: actions/upload-artifact@v4
+with:
+name: Bordro-Mesai-Android-Paketleri
+path: |
+android/app/build/outputs/apk/debug/app-debug.apk
+android/app/build/outputs/bundle/release/app-release.aab
+android/release-key.jks
