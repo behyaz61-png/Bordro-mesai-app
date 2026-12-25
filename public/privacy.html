@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6D1D3A" />
+    <title>Gizlilik Politikası — Bordro & Mesai Hesaplama - TİS</title>
+    <style>
+      :root {
+        --bg: #f4f7fa;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --subtle: #64748b;
+        --primary: #0077c8;
+        --claret: #6d1d3a;
+        --border: #e2e8f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .topbar {
+        background: linear-gradient(135deg, var(--claret) 0%, #8a1538 55%, var(--primary) 100%);
+        color: #ffffff;
+        padding: 28px 20px 24px;
+      }
+      .topbar-inner {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 4px 10px;
+        border-radius: 6px;
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .subtitle {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.88);
+      }
+      main {
+        max-width: 720px;
+        margin: -12px auto 36px;
+        padding: 0 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--claret);
+      }
+      p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      p:last-child {
+        margin-bottom: 0;
+      }
+      ul {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .meta-box {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .meta-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--subtle);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .meta-value {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+      }
+      footer {
+        max-width: 720px;
+        margin: 0 auto 32px;
+        padding: 0 16px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--subtle);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <span class="badge">Gizlilik Politikası</span>
+        <h1>Bordro &amp; Mesai Hesaplama - TİS</h1>
+        <p class="subtitle">Kişisel verilerinizin gizliliği ve uygulama veri işleme esasları</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>1. Genel Bilgilendirme</h2>
+        <p>
+          Bu Gizlilik Politikası, <strong>Bordro &amp; Mesai Hesaplama - TİS</strong> mobil ve web uygulamasını
+          kullandığınızda kişisel verilerinizin nasıl ele alındığını açıklamak amacıyla hazırlanmıştır.
+          Uygulama gizliliğinizi korumayı esas alır ve hesaplama işlemlerini cihazınız üzerinde yerel olarak gerçekleştirir.
+        </p>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Uygulama Adı</span>
+            <span class="meta-value">Bordro &amp; Mesai Hesaplama - TİS</span>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Yürürlük Tarihi</span>
+            <span class="meta-value">Aralık 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Veri Toplama ve Yerel Depolama</h2>
+        <p>
+          Uygulama içerisine girdiğiniz <strong>maaş, saatlik/aylık ücret, fazla mesai, gece vardiyası,
+          yıllık/ücretsiz izin, avans, kesinti, TİS farkları ve kişisel gider verileri</strong> geliştiriciye veya
+          herhangi bir uzak sunucuya <strong>gönderilmez, yüklenmez ve paylaşılmaz</strong>.
+        </p>
+        <p>
+          Tüm bu kayıtlar yalnızca kendi cihazınızın yerel tarayıcı/uygulama hafızasında
+          (<code>localStorage</code>) saklanır. Yedekleme için JSON çıktısı aldığınızda da dosya yalnızca
+          sizin cihazınıza indirilir.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>3. Üçüncü Taraf Hizmetler (Google AdMob)</h2>
+        <p>
+          Uygulamanın tüm kullanıcılar için tamamen ücretsiz sunulabilmesi amacıyla
+          <strong>Google AdMob</strong> reklam servisi kullanılmaktadır.
+        </p>
+        <ul>
+          <li>
+            Google AdMob, reklam gösterimi, reklam performans ölçümü ve sahtecilik önleme amacıyla anonim
+            cihaz bilgileri ile reklam kimliğini (ör. Android Reklam Kimliği) ve temel etkileşim verilerini
+            kendi gizlilik politikası kapsamında işleyebilir.
+          </li>
+          <li>
+            Google'ın verileri nasıl işlediği hakkında ayrıntılı bilgiye
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Google Gizlilik Politikası
+            </a>
+            ve
+            <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">
+              AdMob Veri Politikası
+            </a>
+            sayfalarından ulaşabilirsiniz.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Mevzuat Parametreleri Güncellemesi</h2>
+        <p>
+          Uygulama, güncel vergi dilimleri, asgari ücret ve SGK tavanı değerlerini kontrol etmek için
+          internet bağlantısı olduğunda yalnızca salt-okunur yapılandırma dosyasını sorgulayabilir. Bu işlem
+          sırasında kişisel bordro veya mesai verileriniz dışarıya aktarılmaz.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>5. Kullanıcı Hakları ve Verilerin Silinmesi</h2>
+        <p>
+          Cihazınızda yerel olarak tutulan tüm veriler üzerindeki kontrol tamamen size aittir. Verilerinizi
+          istediğiniz zaman kalıcı olarak silebilirsiniz:
+        </p>
+        <ul>
+          <li>
+            Uygulama içinden <strong>Ayarlar &rarr; Tüm Verileri Sıfırla</strong> seçeneğini kullanarak tüm
+            kayıtlı mesai, gider ve ücret bilgilerinizi anında temizleyebilirsiniz.
+          </li>
+          <li>
+            Uygulamayı cihazınızdan kaldırarak veya uygulama/tarayıcı depolama verilerini temizleyerek
+            tüm yerel verileri kalıcı olarak silebilirsiniz.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>6. İletişim</h2>
+        <p>
+          Gizlilik politikası, veri güvenliği veya uygulama hakkında her türlü soru ve talebiniz için
+          geliştirici iletişim adresi üzerinden bize ulaşabilirsiniz:
+        </p>
+        <div class="meta-box">
+          <span class="meta-label">İletişim E-posta</span>
+          <span class="meta-value">
+            <a href="mailto:destek@bordrohesaplama.app">destek@bordrohesaplama.app</a>
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Bordro &amp; Mesai Hesaplama - TİS · Son Güncelleme ve Yürürlük Tarihi: Aralık 2026
+    </footer>
+  </body>
+</html>

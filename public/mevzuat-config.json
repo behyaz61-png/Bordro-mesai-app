@@ -1,0 +1,16 @@
+{
+  "year": 2026,
+  "period": "2026",
+  "minWageGross": 33030,
+  "minWageNet": 28075.5,
+  "sgkCeiling": 297270,
+  "stampTaxRate": 0.00759,
+  "brackets": {
+    "bracket1": 190000,
+    "bracket2": 400000,
+    "bracket3": 1500000,
+    "bracket4": 5300000
+  },
+  "severanceCeiling": 73729.87,
+  "updatedAt": "2026-01-01"
+}
