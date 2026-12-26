@@ -124,8 +124,7 @@ export interface AppData {
   entries: Record<string, DayEntry>;
 }
 
-export const DEFAULT_REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/behyaz61-png/Bordro-mesai-app/main/public/mevzuat-config.json
-  ';
+export const DEFAULT_REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/behyaz61-png/Bordro-mesai-app/main/public/mevzuat-config.json';
 
 export const DEFAULT_SETTINGS: Settings = {
   salaryType: 'hourly_gross',
