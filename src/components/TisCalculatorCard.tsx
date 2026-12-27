@@ -78,63 +78,43 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
   const [pctStr, setPctStr] = useState('');
   const [order, setOrder] = useState<TisOrder>('flat_then_pct');
 
-  const [newFuelStr, setNewFuelStr] = useState(() =>
-    initialSocial.fuelAssist > 0 ? String(initialSocial.fuelAssist) : '',
-  );
-  const [newChildStr, setNewChildStr] = useState(() =>
-    initialSocial.childAssistAmount > 0 ? String(initialSocial.childAssistAmount) : '',
-  );
+  const [newFuelStr, setNewFuelStr] = useState('');
+  const [newChildStr, setNewChildStr] = useState('');
   const [benefitsPctStr, setBenefitsPctStr] = useState('');
   const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
 
   const prevStartKeyRef = useRef(startKey);
-  const prevBaselineRef = useRef({
-    rate: initialBaseRate,
-    fuel: initialSocial.fuelAssist,
-    child: initialSocial.childAssistAmount,
-  });
+  const prevBaseRateRef = useRef(initialBaseRate);
 
   const parseNum = (v: string) => {
     const n = Number(v.replace(',', '.'));
     return isNaN(n) || n < 0 ? 0 : n;
   };
 
-  // Sync baseline values when startKey changes or when Settings values change externally
+  // Sync baseline hourly rate when startKey changes or Settings hourly rate updates externally
   useEffect(() => {
     const { year: sy, month: sm } = parseMonthKey(startKey);
     const r = hourlyGrossForMonth(s, sy, sm);
-    const soc = socialForMonth(s, sy, sm);
     const startChanged = prevStartKeyRef.current !== startKey;
-    const prev = prevBaselineRef.current;
+    const prevRate = prevBaseRateRef.current;
 
     if (startChanged) {
       setBaseRateStr(r > 0 ? String(r) : '');
-      setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
-      setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
-    } else {
-      if (r !== prev.rate && (baseRateStr === '' || Math.abs(parseNum(baseRateStr) - prev.rate) < 0.005)) {
-        setBaseRateStr(r > 0 ? String(r) : '');
-      }
-      if (soc.fuelAssist !== prev.fuel && (newFuelStr === '' || Math.abs(parseNum(newFuelStr) - prev.fuel) < 0.005)) {
-        setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
-      }
-      if (
-        soc.childAssistAmount !== prev.child &&
-        (newChildStr === '' || Math.abs(parseNum(newChildStr) - prev.child) < 0.005)
-      ) {
-        setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
-      }
+      setNewFuelStr('');
+      setNewChildStr('');
+    } else if (r !== prevRate && (baseRateStr === '' || Math.abs(parseNum(baseRateStr) - prevRate) < 0.005)) {
+      setBaseRateStr(r > 0 ? String(r) : '');
     }
 
     prevStartKeyRef.current = startKey;
-    prevBaselineRef.current = { rate: r, fuel: soc.fuelAssist, child: soc.childAssistAmount };
-  }, [startKey, s, baseRateStr, newFuelStr, newChildStr]);
+    prevBaseRateRef.current = r;
+  }, [startKey, s, baseRateStr]);
 
   const baseRate = parseNum(baseRateStr);
   const flatIncrease = parseNum(flatStr);
   const pctIncrease = parseNum(pctStr);
-  const newFuelAssist = parseNum(newFuelStr);
-  const newChildAssistAmount = parseNum(newChildStr);
+  const newFuelAssist = newFuelStr.trim() !== '' ? parseNum(newFuelStr) : undefined;
+  const newChildAssistAmount = newChildStr.trim() !== '' ? parseNum(newChildStr) : undefined;
   const benefitsPctIncrease = parseNum(benefitsPctStr);
 
   const safeEndKey = endKey < startKey ? startKey : endKey;
@@ -179,19 +159,33 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
   const payParsed = parseMonthKey(paymentKey);
   const paymentLabel = `${MONTH_NAMES[payParsed.month]} ${payParsed.year}`;
 
+  const startSocial = useMemo(
+    () => socialForMonth(s, startParsed.year, startParsed.month),
+    [s, startParsed],
+  );
+  const autoFuelPlaceholder = useMemo(() => {
+    const val = startSocial.fuelAssist * (1 + benefitsPctIncrease / 100);
+    return val > 0 ? val.toFixed(2) : '0';
+  }, [startSocial.fuelAssist, benefitsPctIncrease]);
+  const autoChildPlaceholder = useMemo(() => {
+    const val = startSocial.childAssistAmount * (1 + benefitsPctIncrease / 100);
+    return val > 0 ? val.toFixed(2) : '0';
+  }, [startSocial.childAssistAmount, benefitsPctIncrease]);
+
   const applyPctToSocialAids = () => {
     if (pctIncrease <= 0) return;
     const { year: sy, month: sm } = parseMonthKey(startKey);
     const soc = socialForMonth(s, sy, sm);
     const factor = 1 + pctIncrease / 100;
-    setNewFuelStr((soc.fuelAssist * factor).toFixed(2));
-    setNewChildStr((soc.childAssistAmount * factor).toFixed(2));
+    setNewFuelStr(soc.fuelAssist > 0 ? (soc.fuelAssist * factor).toFixed(2) : '');
+    setNewChildStr(soc.childAssistAmount > 0 ? (soc.childAssistAmount * factor).toFixed(2) : '');
     setBenefitsPctStr(String(pctIncrease));
   };
 
   const benefitsSummary = useMemo(() => {
     const period = enumerateMonthKeys(startKey, safeEndKey);
     let totalPeriodBase = 0;
+    const childCount = s.childCount ?? 0;
     for (const pm of period) {
       const soc = socialForMonth(s, pm.year, pm.month);
       const fixedSum = soc.benefits.reduce((acc, b) => acc + Math.max(0, b.amount), 0);
@@ -199,20 +193,19 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         (acc, b) => acc + Math.max(0, b.grossAmount),
         0,
       );
-      totalPeriodBase += fixedSum + cashSum;
+      const fuelBase = Math.max(0, soc.fuelAssist);
+      const childBase = Math.max(0, childCount * soc.childAssistAmount);
+      totalPeriodBase += fuelBase + childBase + fixedSum + cashSum;
     }
-    const startSoc = socialForMonth(s, startParsed.year, startParsed.month);
-    const itemCount =
-      startSoc.benefits.filter((b) => b.amount > 0).length +
-      (s.monthlyCashBenefits?.[startKey]?.filter((b) => b.grossAmount > 0).length ?? 0);
     const monthlyAvgBase = period.length > 0 ? totalPeriodBase / period.length : 0;
+    const hasConfiguredAnyAid =
+      totalPeriodBase > 0 || startSocial.fuelAssist > 0 || startSocial.childAssistAmount > 0;
     return {
-      itemCount,
       monthlyAvgBase,
-      totalPeriodRaise: totalPeriodBase * (benefitsPctIncrease / 100),
+      hasConfiguredAnyAid,
       monthCount: period.length,
     };
-  }, [s, startKey, safeEndKey, startParsed, benefitsPctIncrease]);
+  }, [s, startKey, safeEndKey, startSocial]);
 
   const handleApplyPermanent = () => {
     const params = {
@@ -480,6 +473,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 step="0.01"
                 value={newFuelStr}
                 onChange={(e) => setNewFuelStr(e.target.value)}
+                placeholder={autoFuelPlaceholder}
                 className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
@@ -494,6 +488,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 step="0.01"
                 value={newChildStr}
                 onChange={(e) => setNewChildStr(e.target.value)}
+                placeholder={autoChildPlaceholder}
                 className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
@@ -513,28 +508,32 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               />
             </div>
           </div>
-          {(benefitsSummary.monthlyAvgBase > 0 || benefitsPctIncrease > 0) && (
-            <p className="text-[10px] text-slate-500 leading-snug">
-              {benefitsSummary.monthlyAvgBase > 0 ? (
-                <>
-                  Mevcut yan haklar{benefitsSummary.itemCount > 0 ? ` (${benefitsSummary.itemCount} kalem)` : ''}:{' '}
-                  <span className="num font-semibold text-slate-700">
-                    {mask(benefitsSummary.monthlyAvgBase)} TL/ay
-                  </span>
-                  {benefitsPctIncrease > 0 && (
-                    <>
-                      {' '}
-                      → {benefitsSummary.monthCount} aylık fark:{' '}
-                      <span className="num font-semibold text-gain">
-                        +{mask(benefitsSummary.totalPeriodRaise)} TL
-                      </span>
-                    </>
-                  )}
-                </>
-              ) : (
-                'Ayarlar → Yan Haklar ve Yardımlar bölümünde tanımlı ek yan hak kalemi bulunmuyor.'
-              )}
-            </p>
+          {benefitsSummary.monthlyAvgBase > 0 ? (
+            (benefitsPctIncrease > 0 || diff.socialGrossDiff !== 0) && (
+              <p className="text-[10px] text-slate-500 leading-snug">
+                Mevcut sosyal yardımlar:{' '}
+                <span className="num font-semibold text-slate-700">
+                  {mask(benefitsSummary.monthlyAvgBase)} TL/ay
+                </span>
+                {diff.socialGrossDiff !== 0 && (
+                  <>
+                    {' '}
+                    → {benefitsSummary.monthCount} aylık fark:{' '}
+                    <span className={`num font-semibold ${diff.socialGrossDiff >= 0 ? 'text-gain' : 'text-loss'}`}>
+                      {diff.socialGrossDiff >= 0 ? '+' : '−'}
+                      {mask(Math.abs(diff.socialGrossDiff))} TL
+                    </span>
+                  </>
+                )}
+              </p>
+            )
+          ) : (
+            !benefitsSummary.hasConfiguredAnyAid &&
+            benefitsPctIncrease > 0 && (
+              <p className="text-[10px] text-slate-500 leading-snug">
+                Ayarlar → Yan Haklar ve Yardımlar bölümünde tanımlı sosyal yardım bulunmuyor.
+              </p>
+            )
           )}
         </div>
 
