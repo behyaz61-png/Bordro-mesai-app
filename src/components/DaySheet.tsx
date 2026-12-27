@@ -80,7 +80,7 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
     const current = Number((nightHours ?? '').replace(',', '.'));
     const base = isNaN(current) ? 0 : current;
     const next = Math.max(0, Math.round((base + delta) * 10) / 10);
-    setNightHours(String(next));
+    setNightHours(next === 0 ? '' : String(next));
   };
 
   const addExtra = () => {
@@ -181,6 +181,10 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
                 min="0"
                 value={otHours}
                 onChange={(e) => setOtHours(e.target.value)}
+                onBlur={() => {
+                  const n = Number(otHours.replace(',', '.'));
+                  if (otHours.trim() !== '' && (isNaN(n) || n <= 0)) setOtHours('');
+                }}
                 placeholder="0"
                 className="num flex-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
@@ -250,7 +254,11 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
                       min="0"
                       value={nightHours}
                       onChange={(e) => setNightHours(e.target.value)}
-                      placeholder="7.5"
+                      onBlur={() => {
+                        const n = Number(nightHours.replace(',', '.'));
+                        if (nightHours.trim() !== '' && (isNaN(n) || n <= 0)) setNightHours('');
+                      }}
+                      placeholder="0"
                       className="num w-full bg-white border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
                     />
                     <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
@@ -276,15 +284,22 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
               <Gift size={12} /> Ek Ödeme
             </label>
             <div className="flex gap-2">
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                value={extraAmount}
-                onChange={(e) => setExtraAmount(e.target.value)}
-                placeholder="Tutar (TL)"
-                className="num w-28 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
+              <div className="relative w-28 shrink-0">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  value={extraAmount}
+                  onChange={(e) => setExtraAmount(e.target.value)}
+                  onBlur={() => {
+                    const n = Number(extraAmount.replace(',', '.'));
+                    if (extraAmount.trim() !== '' && (isNaN(n) || n <= 0)) setExtraAmount('');
+                  }}
+                  placeholder="0"
+                  className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                />
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+              </div>
               <div className="flex rounded-xl overflow-hidden border border-slate-200">
                 <button
                   onClick={() => setExtraKind('gross')}
@@ -339,15 +354,22 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
               <MinusCircle size={12} /> Avans / Kesinti
             </label>
             <div className="flex gap-2">
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                value={dedAmount}
-                onChange={(e) => setDedAmount(e.target.value)}
-                placeholder="Tutar (TL)"
-                className="num w-28 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
+              <div className="relative w-28 shrink-0">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  value={dedAmount}
+                  onChange={(e) => setDedAmount(e.target.value)}
+                  onBlur={() => {
+                    const n = Number(dedAmount.replace(',', '.'));
+                    if (dedAmount.trim() !== '' && (isNaN(n) || n <= 0)) setDedAmount('');
+                  }}
+                  placeholder="0"
+                  className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                />
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+              </div>
               <input
                 type="text"
                 value={dedDesc}
