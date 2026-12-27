@@ -131,6 +131,13 @@ export function mergeSettings(rawSettings?: Partial<Settings> | null, nowIso = n
     merged.remoteConfigUrl = DEFAULT_SETTINGS.remoteConfigUrl;
   }
 
+  if (merged.childAssistKind !== 'net') {
+    merged.childAssistKind = 'gross';
+  }
+  if (merged.fuelAssistKind !== 'net') {
+    merged.fuelAssistKind = 'gross';
+  }
+
   return merged;
 }
 
