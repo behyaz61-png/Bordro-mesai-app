@@ -88,16 +88,23 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
               placeholder="Adı (ör. Kira, Kredi, BES)"
               className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Tutar (TL)"
-              className="num w-28 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-            />
+            <div className="relative w-28 shrink-0">
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                onBlur={() => {
+                  const n = Number(amount.replace(',', '.'));
+                  if (amount.trim() !== '' && (isNaN(n) || n <= 0)) setAmount('');
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder="0"
+                className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+            </div>
             <button
               type="button"
               onClick={addExpense}
