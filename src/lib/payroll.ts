@@ -1221,8 +1221,8 @@ export interface TisDiffParams {
   flatIncrease: number;
   pctIncrease: number;
   order: TisOrder;
-  newChildAssistAmount: number;
-  newFuelAssist: number;
+  newChildAssistAmount?: number;
+  newFuelAssist?: number;
   benefitsPctIncrease: number;
   settings: Settings;
   entries: Record<string, DayEntry>;
@@ -1278,9 +1278,17 @@ function buildRateAndSocialSettings(
           });
         }
       }
+      const resolvedChildAssistAmount =
+        params.newChildAssistAmount !== undefined
+          ? params.newChildAssistAmount
+          : oldSocial.childAssistAmount * (1 + pctFactor);
+      const resolvedFuelAssist =
+        params.newFuelAssist !== undefined
+          ? params.newFuelAssist
+          : oldSocial.fuelAssist * (1 + pctFactor);
       nextSocialHistory[item.key] = {
-        childAssistAmount: params.newChildAssistAmount,
-        fuelAssist: params.newFuelAssist,
+        childAssistAmount: resolvedChildAssistAmount,
+        fuelAssist: resolvedFuelAssist,
         benefits: updatedBenefits,
       };
       if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
@@ -1538,10 +1546,18 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
       ...b,
       amount: b.amount * (1 + pctFactor),
     }));
+    const resolvedChildAssistAmount =
+      params.newChildAssistAmount !== undefined
+        ? params.newChildAssistAmount
+        : oldSocial.childAssistAmount * (1 + pctFactor);
+    const resolvedFuelAssist =
+      params.newFuelAssist !== undefined
+        ? params.newFuelAssist
+        : oldSocial.fuelAssist * (1 + pctFactor);
     nextHourlyHistory[item.key] = roundedRate;
     nextSocialHistory[item.key] = {
-      childAssistAmount: params.newChildAssistAmount,
-      fuelAssist: params.newFuelAssist,
+      childAssistAmount: resolvedChildAssistAmount,
+      fuelAssist: resolvedFuelAssist,
       benefits: updatedBenefits,
     };
     if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
