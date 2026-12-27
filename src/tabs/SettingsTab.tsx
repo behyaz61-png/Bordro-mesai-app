@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, Plus, Trash2, Download, Upload, CheckCircle, AlertCircle, Clock, AlertTriangle, ShieldCheck, ExternalLink, RotateCcw } from 'lucide-react';
 import { DEFAULT_SETTINGS, type AppData, type Benefit, type MonthBasis, type MonthlySocialOverride, type SalaryType, type Settings } from '@/lib/types';
 import { MONTH_NAMES, fmtTL, mergeAppData } from '@/lib/storage';
-import { computeCarriedTaxBase, computePayroll, getBonusHours, hourlyGrossForMonth, monthKey, socialForMonth } from '@/lib/payroll';
+import { computeCarriedTaxBase, computePayroll, getBaseDays, getBonusHours, hourlyGrossForMonth, monthKey, socialForMonth } from '@/lib/payroll';
 import { PWAInstallCard } from '@/components/PWAInstallCard';
 import LegislationSettingsCard from '@/components/LegislationSettingsCard';
+import BordroOcrCard from '@/components/BordroOcrCard';
 import NumericInput from '@/components/NumericInput';
 
 const SALARY_TYPE_OPTIONS: { value: SalaryType; label: string }[] = [
@@ -283,6 +284,14 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
 
   return (
     <div className="px-4 pt-4 pb-2 space-y-3">
+      <BordroOcrCard
+        settings={s}
+        year={year}
+        month={month}
+        onApplySettings={update}
+        onNotify={showToast}
+      />
+
       <Section title="1. Temel Ücret ve Saat Formülleri" subtitle="Ücret tipi, maaş tutarı, ikramiye ve sendika" defaultOpen>
         <div>
           <label className="text-xs font-medium text-slate-600 block mb-1.5">Ücret Hesaplama Tipi</label>
@@ -540,43 +549,81 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
         </div>
 
         <Field label="Toplam Yıllık İzin Hakkı (Gün)" value={s.annualLeaveEntitlement} onChangeNumber={(v) => update({ annualLeaveEntitlement: v })} suffix="gün" hint="Takvimde Yıllık İzin işaretlenen her gün bu haktan düşülür." />
-        {activeSocial.benefits.map((b) => (
-          <div key={b.id} className="flex items-center gap-2">
-            <input
-              type="text"
-              value={b.name}
-              onChange={(e) => updateBenefit(b.id, { name: e.target.value })}
-              placeholder="Adı (ör. Yol Yardımı)"
-              className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-            />
-            <div className="relative w-24 shrink-0">
-              <NumericInput
-                value={b.amount}
-                onChangeNumber={(v) => updateBenefit(b.id, { amount: v })}
-                placeholder="0"
-                className="num w-full border border-slate-200 rounded-xl pl-2.5 pr-7 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+        {activeSocial.benefits.map((b) => {
+          const isDaily = b.basis === 'daily';
+          const monthDays = getBaseDays(s, year, month);
+          return (
+            <div key={b.id} className="rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={b.name}
+                  onChange={(e) => updateBenefit(b.id, { name: e.target.value })}
+                  placeholder="Adı (ör. Yol Yardımı)"
+                  className="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                />
+                <div className="relative w-28 shrink-0">
+                  <NumericInput
+                    value={b.amount}
+                    onChangeNumber={(v) => updateBenefit(b.id, { amount: v })}
+                    placeholder="0"
+                    className="num w-full bg-white border border-slate-200 rounded-xl pl-2.5 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  />
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+                    {isDaily ? 'TL/g' : 'TL'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeBenefit(b.id)}
+                  className="p-2 rounded-xl bg-red-50 text-loss active:scale-95 transition shrink-0"
+                  aria-label="Sil"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => updateBenefit(b.id, { kind: 'gross' })}
+                    className={`px-2.5 py-1.5 text-[11px] transition ${b.kind === 'gross' ? 'bg-primary text-white font-medium' : 'text-slate-600'}`}
+                  >
+                    Brüt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateBenefit(b.id, { kind: 'net' })}
+                    className={`px-2.5 py-1.5 text-[11px] transition ${b.kind === 'net' ? 'bg-primary text-white font-medium' : 'text-slate-600'}`}
+                  >
+                    Net
+                  </button>
+                </div>
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => updateBenefit(b.id, { basis: 'monthly' })}
+                    className={`px-2.5 py-1.5 text-[11px] transition ${!isDaily ? 'bg-slate-800 text-white font-medium' : 'text-slate-600'}`}
+                  >
+                    Aylık Sabit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateBenefit(b.id, { basis: 'daily' })}
+                    className={`px-2.5 py-1.5 text-[11px] transition ${isDaily ? 'bg-slate-800 text-white font-medium' : 'text-slate-600'}`}
+                  >
+                    Günlük (Gidilen Gün)
+                  </button>
+                </div>
+              </div>
+              {isDaily && b.amount > 0 && (
+                <p className="text-[10px] text-primary num">
+                  {MONTH_NAMES[month]} tahminî ({monthDays} gün): {fmtTL(b.amount * monthDays)} TL (Takvimdeki izin/rapor günleri düşülür)
+                </p>
+              )}
             </div>
-            <div className="flex rounded-xl overflow-hidden border border-slate-200 shrink-0">
-              <button
-                onClick={() => updateBenefit(b.id, { kind: 'gross' })}
-                className={`px-2.5 py-2.5 text-xs transition ${b.kind === 'gross' ? 'bg-primary text-white font-medium' : 'bg-white text-slate-600'}`}
-              >
-                Brüt
-              </button>
-              <button
-                onClick={() => updateBenefit(b.id, { kind: 'net' })}
-                className={`px-2.5 py-2.5 text-xs transition ${b.kind === 'net' ? 'bg-primary text-white font-medium' : 'bg-white text-slate-600'}`}
-              >
-                Net
-              </button>
-            </div>
-            <button onClick={() => removeBenefit(b.id)} className="p-2.5 rounded-xl bg-red-50 text-loss active:scale-95 transition shrink-0" aria-label="Sil">
-              <Trash2 size={15} />
-            </button>
-          </div>
-        ))}
+          );
+        })}
         <button
           onClick={addBenefit}
           className="w-full flex items-center justify-center gap-1.5 border border-dashed border-primary/40 text-primary rounded-xl py-3 text-sm font-medium active:scale-[0.98] transition"
