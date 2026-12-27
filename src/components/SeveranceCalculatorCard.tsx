@@ -3,6 +3,7 @@ import { Briefcase, Calendar, AlertCircle, Clock } from 'lucide-react';
 import type { Settings } from '@/lib/types';
 import { computeNoticePay, computeSeverance, formatStampRatePct, getBonusHours } from '@/lib/payroll';
 import { fmtTL } from '@/lib/storage';
+import NumericInput from '@/components/NumericInput';
 
 interface Props {
   settings: Settings;
@@ -42,11 +43,6 @@ export default function SeveranceCalculatorCard({
 
   const totalNetCompensation = res.netSeverance + (notice?.netNotice ?? 0);
 
-  const handleCeilingChange = (val: string) => {
-    const n = Number(val);
-    onUpdateSettings({ severanceCeiling: isNaN(n) ? 0 : n });
-  };
-
   return (
     <section className="bg-card rounded-2xl shadow-sm border-l-4 border-primary overflow-hidden">
       <div className="px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5">
@@ -80,13 +76,12 @@ export default function SeveranceCalculatorCard({
               Kıdem Tavanı
             </label>
             <div className="relative">
-              <input
-                type="number"
-                inputMode="decimal"
+              <NumericInput
                 min="0"
                 step="0.01"
-                value={ceiling || ''}
-                onChange={(e) => handleCeilingChange(e.target.value)}
+                value={ceiling}
+                onChangeNumber={(v) => onUpdateSettings({ severanceCeiling: v })}
+                placeholder="0"
                 className="num w-full border border-slate-200 rounded-xl pl-2.5 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
               <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
