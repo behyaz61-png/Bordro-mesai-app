@@ -79,7 +79,12 @@ export default function TargetNetCalculator({ year, month, settings, result }: P
                 min="0"
                 value={targetInput}
                 onChange={(e) => setTargetInput(e.target.value)}
-                placeholder={result.netSalary > 0 ? Math.ceil(result.netSalary + 5000).toString() : 'Örn: 55000'}
+                onBlur={() => {
+                  if (targetInput.trim() !== '' && (isNaN(parsedTarget) || parsedTarget <= 0)) {
+                    setTargetInput('');
+                  }
+                }}
+                placeholder="0"
                 className="num w-full border border-slate-200 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
