@@ -5,6 +5,7 @@ import { isDayEmpty } from '@/lib/types';
 import type { PayrollResult } from '@/lib/payroll';
 import { taxProgress } from '@/lib/payroll';
 import { MONTH_NAMES, daysInMonth, fmtTL } from '@/lib/storage';
+import NumericInput from '@/components/NumericInput';
 
 interface Props {
   year: number;
@@ -101,15 +102,6 @@ export default function PurchasingPowerCard({
       isRealGain: realDiffTL >= -0.005,
     };
   }, [hasInflation, analysis, inflationVal]);
-
-  const handleInflationChange = (raw: string) => {
-    if (raw.trim() === '') {
-      onUpdateSettings({ expectedInflationPct: undefined });
-      return;
-    }
-    const n = Number(raw.replace(',', '.'));
-    onUpdateSettings({ expectedInflationPct: isNaN(n) || n < 0 ? 0 : n });
-  };
 
   const fmtSignedTL = (val: number) => {
     if (privacyOn) return '••••••';
@@ -258,14 +250,12 @@ export default function PurchasingPowerCard({
                   <span>Yıllık Beklenen Enflasyon (İsteğe Bağlı)</span>
                 </label>
                 <div className="relative w-24 shrink-0">
-                  <input
-                    type="number"
-                    inputMode="decimal"
+                  <NumericInput
                     min="0"
                     step="0.1"
-                    value={settings.expectedInflationPct ?? ''}
-                    onChange={(e) => handleInflationChange(e.target.value)}
-                    placeholder="Örn: 35"
+                    value={inflationVal}
+                    onChangeNumber={(n) => onUpdateSettings({ expectedInflationPct: n > 0 ? n : undefined })}
+                    placeholder="0"
                     className="num w-full border border-slate-200 rounded-xl pl-2.5 pr-6 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">%</span>
