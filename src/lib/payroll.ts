@@ -17,6 +17,11 @@ export function getBaseDays(s: Settings | undefined, year: number, month: number
   return s?.monthBasis === 'fixed30' ? 30 : daysInMonth(year, month);
 }
 
+export function benefitAmountForDays(b: Benefit, workedDays: number): number {
+  const amt = Math.max(0, b.amount || 0);
+  return b.basis === 'daily' ? amt * Math.max(0, workedDays) : amt;
+}
+
 export function getStampRate(s?: Settings): number {
   const r = s?.stampTaxRate;
   return typeof r === 'number' && !isNaN(r) && r >= 0 ? r : DAMGA_RATE;
@@ -291,15 +296,16 @@ function solveHourlyGrossForTargetBaseNet(
 ): number {
   if (!isFinite(targetNet) || targetNet <= 0) return 0;
 
-  const baseHours = getBaseDays(s, year, month) * NORMAL_HOURS;
+  const baseDays = getBaseDays(s, year, month);
+  const baseHours = baseDays * NORMAL_HOURS;
   const bonusH = getBonusHours(s);
   const social = socialForMonth(s, year, month);
   const benefitsGross = social.benefits
     .filter((b) => b.kind === 'gross')
-    .reduce((a, b) => a + b.amount, 0);
+    .reduce((a, b) => a + benefitAmountForDays(b, baseDays), 0);
   const benefitsNet = social.benefits
     .filter((b) => b.kind === 'net')
-    .reduce((a, b) => a + b.amount, 0);
+    .reduce((a, b) => a + benefitAmountForDays(b, baseDays), 0);
 
   const evalBaseNet = (r: number): number => {
     const normalGross = baseHours * r;
@@ -561,6 +567,7 @@ export function computePayroll(
   const bonusHours = getBonusHours(s);
 
   let unpaidDays = 0;
+  let nonNormalDays = 0;
   let otWeekday = 0;
   let otHoliday = 0;
   let nightHours = 0;
@@ -572,6 +579,9 @@ export function computePayroll(
     const e = entries[key];
     if (!e) continue;
     if (e.status === 'unpaid') unpaidDays += 1;
+    if (e.status === 'unpaid' || e.status === 'annual' || e.status === 'sick') {
+      nonNormalDays += 1;
+    }
     if (e.overtime && e.overtime.hours > 0) {
       if (e.overtime.type === 'weekday') otWeekday += e.overtime.hours;
       else otHoliday += e.overtime.hours;
@@ -584,6 +594,7 @@ export function computePayroll(
   }
 
   const baseDays = getBaseDays(s, year, month);
+  const benefitWorkedDays = Math.max(0, baseDays - nonNormalDays);
   const unpaidHours = unpaidDays * NORMAL_HOURS;
   const normalHours = Math.max(0, baseDays * NORMAL_HOURS - unpaidHours);
   const normalGross = normalHours * rate;
@@ -598,8 +609,12 @@ export function computePayroll(
   const unpaidDeduction = unpaidHours * rate;
 
   const social = socialForMonth(s, year, month);
-  const benefitsGross = social.benefits.filter((b) => b.kind === 'gross').reduce((a, b) => a + b.amount, 0);
-  const benefitsNet = social.benefits.filter((b) => b.kind === 'net').reduce((a, b) => a + b.amount, 0);
+  const benefitsGross = social.benefits
+    .filter((b) => b.kind === 'gross')
+    .reduce((a, b) => a + benefitAmountForDays(b, benefitWorkedDays), 0);
+  const benefitsNet = social.benefits
+    .filter((b) => b.kind === 'net')
+    .reduce((a, b) => a + benefitAmountForDays(b, benefitWorkedDays), 0);
 
   const childCount = s.childCount ?? 0;
 
@@ -1173,7 +1188,7 @@ export function computeSeverance(
   const monthlyBonusGross = getBonusHours(s) * rate;
   const benefitsGross = social.benefits
     .filter((b) => b.kind === 'gross')
-    .reduce((a, b) => a + b.amount, 0);
+    .reduce((a, b) => a + benefitAmountForDays(b, 30), 0);
   const { childAssist, fuelAssist } = resolveSocialGross({
     baseRegularGross: monthlyBaseGross + monthlyBonusGross + benefitsGross,
     regularUnion: s.unionHours * rate,
@@ -1800,3 +1815,8 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
     monthlyTisDiff: nextTisDiff,
   };
 }
+
+
+
+
+
