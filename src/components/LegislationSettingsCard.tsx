@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   RefreshCw,
   Globe,
@@ -15,6 +15,7 @@ import { DEFAULT_REMOTE_CONFIG_URL, DEFAULT_SETTINGS, type Settings } from '@/li
 import { fmtTL } from '@/lib/storage';
 import { formatStampRatePct, getStampRate } from '@/lib/payroll';
 import { SAMPLE_REMOTE_CONFIG_JSON, syncRemoteLegislation } from '@/lib/remoteConfig';
+import NumericInput from '@/components/NumericInput';
 
 interface Props {
   settings: Settings;
@@ -33,15 +34,6 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
   const [copiedSchema, setCopiedSchema] = useState(false);
 
   const stampPctNum = Math.round(getStampRate(settings) * 100 * 10000) / 10000;
-  const [stampInput, setStampInput] = useState(String(stampPctNum));
-
-  useEffect(() => {
-    const currentParsed = Number(stampInput.replace(',', '.'));
-    if (isNaN(currentParsed) || Math.abs(currentParsed - stampPctNum) > 0.00001) {
-      setStampInput(String(stampPctNum));
-    }
-  }, [stampPctNum]);
-
   const activeYear = settings.legislationYear ?? 2026;
   const activePeriod = settings.legislationPeriod ?? String(activeYear);
   const minWageNet =
@@ -51,11 +43,6 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
   const autoSync = settings.remoteAutoSync ?? true;
   const remoteUrl = settings.remoteConfigUrl ?? DEFAULT_REMOTE_CONFIG_URL;
 
-  const num = (v: string): number => {
-    const n = Number(v.replace(',', '.'));
-    return isNaN(n) || n < 0 ? 0 : n;
-  };
-
   const manualPatch = (patch: Partial<Settings>) => {
     onUpdateSettings({
       ...patch,
@@ -64,20 +51,11 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
     });
   };
 
-  const handleMinWageGrossChange = (val: string) => {
-    const gross = num(val);
+  const handleMinWageGrossChange = (gross: number) => {
     manualPatch({
       minWage: gross,
       minWageNet: Math.round(gross * 0.85 * 100) / 100,
     });
-  };
-
-  const handleStampInputChange = (val: string) => {
-    setStampInput(val);
-    const parsedPct = Number(val.replace(',', '.'));
-    if (!isNaN(parsedPct) && parsedPct >= 0 && parsedPct <= 10) {
-      manualPatch({ stampTaxRate: parsedPct / 100 });
-    }
   };
 
   const handleManualSync = async () => {
@@ -249,27 +227,29 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="text-[11px] font-medium text-slate-600 block mb-1">Aktif Mevzuat Yılı</label>
-              <input
-                type="number"
-                inputMode="numeric"
+              <NumericInput
+                integer
                 value={activeYear}
-                onChange={(e) => {
-                  const y = Math.trunc(num(e.target.value)) || 2026;
+                onChangeNumber={(y) => {
                   manualPatch({ legislationYear: y, legislationPeriod: String(y) });
                 }}
+                placeholder="0"
                 className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
             </div>
             <div>
               <label className="text-[11px] font-medium text-slate-600 block mb-1">Damga Vergisi Oranı (%)</label>
               <div className="relative">
-                <input
-                  type="number"
-                  inputMode="decimal"
+                <NumericInput
                   step="0.001"
                   min="0"
-                  value={stampInput}
-                  onChange={(e) => handleStampInputChange(e.target.value)}
+                  value={stampPctNum}
+                  onChangeNumber={(parsedPct) => {
+                    if (parsedPct >= 0 && parsedPct <= 10) {
+                      manualPatch({ stampTaxRate: parsedPct / 100 });
+                    }
+                  }}
+                  placeholder="0"
                   className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
@@ -281,11 +261,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
             <div>
               <label className="text-[11px] font-medium text-slate-600 block mb-1">Brüt Asgari Ücret</label>
               <div className="relative">
-                <input
-                  type="number"
-                  inputMode="decimal"
+                <NumericInput
                   value={settings.minWage}
-                  onChange={(e) => handleMinWageGrossChange(e.target.value)}
+                  onChangeNumber={handleMinWageGrossChange}
+                  placeholder="0"
                   className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
@@ -294,11 +273,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
             <div>
               <label className="text-[11px] font-medium text-slate-600 block mb-1">Net Asgari Ücret</label>
               <div className="relative">
-                <input
-                  type="number"
-                  inputMode="decimal"
+                <NumericInput
                   value={minWageNet}
-                  onChange={(e) => manualPatch({ minWageNet: num(e.target.value) })}
+                  onChangeNumber={(v) => manualPatch({ minWageNet: v })}
+                  placeholder="0"
                   className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
@@ -309,11 +287,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
           <div>
             <label className="text-[11px] font-medium text-slate-600 block mb-1">SGK Aylık Tavanı</label>
             <div className="relative">
-              <input
-                type="number"
-                inputMode="decimal"
+              <NumericInput
                 value={settings.sgkCeiling}
-                onChange={(e) => manualPatch({ sgkCeiling: num(e.target.value) })}
+                onChangeNumber={(v) => manualPatch({ sgkCeiling: v })}
+                placeholder="0"
                 className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
@@ -328,11 +305,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
               <div>
                 <label className="text-[11px] font-medium text-slate-600 block mb-1">1. Dilim bitişi (%15)</label>
                 <div className="relative">
-                  <input
-                    type="number"
-                    inputMode="decimal"
+                  <NumericInput
                     value={settings.bracket1}
-                    onChange={(e) => manualPatch({ bracket1: num(e.target.value) })}
+                    onChangeNumber={(v) => manualPatch({ bracket1: v })}
+                    placeholder="0"
                     className="num w-full bg-white border border-slate-200 rounded-xl pl-2.5 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">TL</span>
@@ -341,11 +317,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
               <div>
                 <label className="text-[11px] font-medium text-slate-600 block mb-1">2. Dilim bitişi (%20)</label>
                 <div className="relative">
-                  <input
-                    type="number"
-                    inputMode="decimal"
+                  <NumericInput
                     value={settings.bracket2}
-                    onChange={(e) => manualPatch({ bracket2: num(e.target.value) })}
+                    onChangeNumber={(v) => manualPatch({ bracket2: v })}
+                    placeholder="0"
                     className="num w-full bg-white border border-slate-200 rounded-xl pl-2.5 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">TL</span>
@@ -354,11 +329,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
               <div>
                 <label className="text-[11px] font-medium text-slate-600 block mb-1">3. Dilim bitişi (%27)</label>
                 <div className="relative">
-                  <input
-                    type="number"
-                    inputMode="decimal"
+                  <NumericInput
                     value={settings.bracket3}
-                    onChange={(e) => manualPatch({ bracket3: num(e.target.value) })}
+                    onChangeNumber={(v) => manualPatch({ bracket3: v })}
+                    placeholder="0"
                     className="num w-full bg-white border border-slate-200 rounded-xl pl-2.5 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">TL</span>
@@ -367,11 +341,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
               <div>
                 <label className="text-[11px] font-medium text-slate-600 block mb-1">4. Dilim bitişi (%35)</label>
                 <div className="relative">
-                  <input
-                    type="number"
-                    inputMode="decimal"
+                  <NumericInput
                     value={settings.bracket4}
-                    onChange={(e) => manualPatch({ bracket4: num(e.target.value) })}
+                    onChangeNumber={(v) => manualPatch({ bracket4: v })}
+                    placeholder="0"
                     className="num w-full bg-white border border-slate-200 rounded-xl pl-2.5 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">TL</span>
