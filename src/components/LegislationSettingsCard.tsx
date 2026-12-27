@@ -24,6 +24,7 @@ interface Props {
 }
 
 export default function LegislationSettingsCard({ settings, onUpdateSettings, onNotify }: Props) {
+  const [open, setOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncBanner, setSyncBanner] = useState<{
     tone: 'ok' | 'info' | 'warn' | 'err';
@@ -114,7 +115,12 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
   return (
     <section className="bg-card rounded-2xl shadow-sm border-l-4 border-claret overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 text-left"
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-claret/10 text-claret flex items-center justify-center shrink-0">
             <ShieldCheck size={16} />
@@ -126,12 +132,18 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
             </p>
           </div>
         </div>
-        <span className="num shrink-0 rounded-lg bg-primary-light px-2.5 py-1 text-[11px] font-bold text-primary">
-          {activeYear}
-        </span>
-      </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="num rounded-lg bg-primary-light px-2.5 py-1 text-[11px] font-bold text-primary">
+            {activeYear}
+          </span>
+          <ChevronDown
+            size={18}
+            className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </div>
+      </button>
 
-      <div className="px-4 py-4 space-y-4">
+      <div className="px-4 py-3.5 space-y-3.5">
         {/* Quick overview grid */}
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs">
           <div>
@@ -197,8 +209,10 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
           </p>
         </div>
 
-        {/* Manual editable legislation inputs */}
-        <div className="space-y-3 pt-2 border-t border-slate-100">
+        {open && (
+          <div className="space-y-4 pt-3 border-t border-slate-100">
+            {/* Manual editable legislation inputs */}
+            <div className="space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-700">Mevzuat Rakamları (Elle Düzenlenebilir)</p>
             <button
@@ -460,6 +474,8 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
             </div>
           )}
         </div>
+          </div>
+        )}
       </div>
     </section>
   );
