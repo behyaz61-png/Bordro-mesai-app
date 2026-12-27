@@ -57,7 +57,9 @@ export interface CashSocialBenefit {
 
 export interface MonthlySocialOverride {
   childAssistAmount?: number;
+  childAssistKind?: 'gross' | 'net';
   fuelAssist?: number;
+  fuelAssistKind?: 'gross' | 'net';
   benefits?: Benefit[];
 }
 
@@ -101,7 +103,9 @@ export interface Settings {
   monthlyTisDiff?: Record<string, TisAppliedDiff>;
   childCount: number;
   childAssistAmount: number;
+  childAssistKind?: 'gross' | 'net';
   fuelAssist: number;
+  fuelAssistKind?: 'gross' | 'net';
   employmentStartDate: string;
   severanceCeiling: number;
   expectedInflationPct?: number;
@@ -124,7 +128,7 @@ export interface AppData {
   entries: Record<string, DayEntry>;
 }
 
-export const DEFAULT_REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/behyaz61-png/Bordro-mesai-app/main/public/mevzuat-config.json';
+export const DEFAULT_REMOTE_CONFIG_URL = './mevzuat-config.json';
 
 export const DEFAULT_SETTINGS: Settings = {
   salaryType: 'hourly_gross',
@@ -152,7 +156,9 @@ export const DEFAULT_SETTINGS: Settings = {
   fixedExpenses: [],
   childCount: 0,
   childAssistAmount: 407.71,
+  childAssistKind: 'gross',
   fuelAssist: 3990.12,
+  fuelAssistKind: 'gross',
   employmentStartDate: '',
   severanceCeiling: 73729.87,
   legislationYear: 2026,
