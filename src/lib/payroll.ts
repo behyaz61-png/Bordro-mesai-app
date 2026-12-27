@@ -1236,6 +1236,8 @@ function buildRateAndSocialSettings(
   const s = params.settings;
   const nextHourlyHistory = { ...(s.hourlyGrossHistory ?? {}) };
   const nextSocialHistory = { ...(s.monthlySocialHistory ?? {}) };
+  const nextCashBenefits =
+    useNewSocial && s.monthlyCashBenefits ? { ...s.monthlyCashBenefits } : s.monthlyCashBenefits;
 
   const start = parseMonthKey(params.startKey);
   // Preserve pre-TİS months in start.year before start.month
@@ -1249,21 +1251,44 @@ function buildRateAndSocialSettings(
     }
   }
 
+  const pctFactor = Math.max(0, params.benefitsPctIncrease) / 100;
   const maxEndKey = params.paymentKey > params.endKey ? params.paymentKey : params.endKey;
   const span = enumerateMonthKeys(params.startKey, maxEndKey);
   for (const item of span) {
     nextHourlyHistory[item.key] = hourlyRateForRange;
     if (useNewSocial) {
       const oldSocial = socialForMonth(s, item.year, item.month);
-      const updatedBenefits = oldSocial.benefits.map((b) => ({
-        ...b,
-        amount: b.amount * (1 + Math.max(0, params.benefitsPctIncrease) / 100),
-      }));
+      const updatedBenefits: Benefit[] = [];
+      for (const b of oldSocial.benefits) {
+        if (b.kind === 'net') {
+          // Keep baseline net amount unchanged and apply TİS raise as gross social diff so it enters SGK, GV and DV
+          updatedBenefits.push({ ...b });
+          if (b.amount > 0 && pctFactor > 0) {
+            updatedBenefits.push({
+              id: `${b.id}-tis-raise`,
+              name: `${b.name || 'Yan Hak'} (TİS Artışı)`,
+              amount: b.amount * pctFactor,
+              kind: 'gross',
+            });
+          }
+        } else {
+          updatedBenefits.push({
+            ...b,
+            amount: b.amount * (1 + pctFactor),
+          });
+        }
+      }
       nextSocialHistory[item.key] = {
         childAssistAmount: params.newChildAssistAmount,
         fuelAssist: params.newFuelAssist,
         benefits: updatedBenefits,
       };
+      if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
+        nextCashBenefits[item.key] = nextCashBenefits[item.key].map((cb) => ({
+          ...cb,
+          grossAmount: cb.grossAmount * (1 + pctFactor),
+        }));
+      }
     }
   }
 
@@ -1275,6 +1300,7 @@ function buildRateAndSocialSettings(
     hourlyGross: hourlyRateForRange,
     hourlyGrossHistory: nextHourlyHistory,
     monthlySocialHistory: nextSocialHistory,
+    monthlyCashBenefits: nextCashBenefits,
     monthlyTisDiff: undefined,
   };
 }
@@ -1355,8 +1381,9 @@ export function computeTisRetroactiveDiff(params: TisDiffParams): TisDiffResult 
     socialGrossDiff +=
       newR.childAssist +
       newR.fuelAssist +
-      newR.benefitsGross -
-      (oldR.childAssist + oldR.fuelAssist + oldR.benefitsGross);
+      newR.benefitsGross +
+      newR.cashSocialGross -
+      (oldR.childAssist + oldR.fuelAssist + oldR.benefitsGross + oldR.cashSocialGross);
     totalSgkAndUnempDiff += sgkDiff + unempDiff;
     totalUnionDiff += unionDiff;
     totalDiffTaxBase += taxBaseDiff;
@@ -1502,11 +1529,14 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
   const span = enumerateMonthKeys(params.startKey, maxEndKey);
   const roundedRate = Number(diff.newHourlyRate.toFixed(4));
 
+  const nextCashBenefits = s.monthlyCashBenefits ? { ...s.monthlyCashBenefits } : undefined;
+  const pctFactor = Math.max(0, params.benefitsPctIncrease) / 100;
+
   for (const item of span) {
     const oldSocial = socialForMonth(s, item.year, item.month);
     const updatedBenefits = oldSocial.benefits.map((b) => ({
       ...b,
-      amount: b.amount * (1 + Math.max(0, params.benefitsPctIncrease) / 100),
+      amount: b.amount * (1 + pctFactor),
     }));
     nextHourlyHistory[item.key] = roundedRate;
     nextSocialHistory[item.key] = {
@@ -1514,6 +1544,12 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
       fuelAssist: params.newFuelAssist,
       benefits: updatedBenefits,
     };
+    if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
+      nextCashBenefits[item.key] = nextCashBenefits[item.key].map((cb) => ({
+        ...cb,
+        grossAmount: cb.grossAmount * (1 + pctFactor),
+      }));
+    }
   }
 
   // Record retroactive TİS diff onto the selected payment (İmza) month for cumulative tax & bordro
@@ -1546,11 +1582,7 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
         : {}),
     hourlyGrossHistory: nextHourlyHistory,
     monthlySocialHistory: nextSocialHistory,
+    ...(nextCashBenefits ? { monthlyCashBenefits: nextCashBenefits } : {}),
     monthlyTisDiff: nextTisDiff,
   };
 }
-
-
-
-
-
