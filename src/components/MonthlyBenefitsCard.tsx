@@ -187,34 +187,43 @@ export default function MonthlyBenefitsCard({
                 />
               )}
 
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    value={inKindAmount}
-                    onChange={(e) => setInKindAmount(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        addInKind();
-                      }
-                    }}
-                    placeholder="Brüt Tutar (TL)"
-                    className="num w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                    TL
-                  </span>
+              <div>
+                <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                  Brüt Tutar (TL)
+                </label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      value={inKindAmount}
+                      onChange={(e) => setInKindAmount(e.target.value)}
+                      onBlur={() => {
+                        const n = Number(inKindAmount.replace(',', '.'));
+                        if (inKindAmount.trim() !== '' && (isNaN(n) || n <= 0)) setInKindAmount('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addInKind();
+                        }
+                      }}
+                      placeholder="0"
+                      className="num w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                      TL
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addInKind}
+                    className="flex items-center gap-1 px-4 py-2.5 rounded-xl bg-claret text-white text-xs font-semibold active:scale-95 transition shrink-0"
+                  >
+                    <Plus size={15} /> Ekle
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={addInKind}
-                  className="flex items-center gap-1 px-4 py-2.5 rounded-xl bg-claret text-white text-xs font-semibold active:scale-95 transition shrink-0"
-                >
-                  <Plus size={15} /> Ekle
-                </button>
               </div>
 
               {result.inKindBreakdowns.length > 0 && (
@@ -297,21 +306,28 @@ export default function MonthlyBenefitsCard({
                   placeholder="Yardım adı (ör. Bayram Harçlığı)"
                   className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                 />
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  value={cashAmount}
-                  onChange={(e) => setCashAmount(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addCash();
-                    }
-                  }}
-                  placeholder="Brüt TL"
-                  className="num w-24 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-                />
+                <div className="relative w-28 shrink-0">
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    value={cashAmount}
+                    onChange={(e) => setCashAmount(e.target.value)}
+                    onBlur={() => {
+                      const n = Number(cashAmount.replace(',', '.'));
+                      if (cashAmount.trim() !== '' && (isNaN(n) || n <= 0)) setCashAmount('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCash();
+                      }
+                    }}
+                    placeholder="0"
+                    className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  />
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+                </div>
                 <button
                   type="button"
                   onClick={addCash}
