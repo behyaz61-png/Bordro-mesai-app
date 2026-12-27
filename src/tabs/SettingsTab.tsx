@@ -6,6 +6,7 @@ import { MONTH_NAMES, fmtTL, mergeAppData } from '@/lib/storage';
 import { computeCarriedTaxBase, computePayroll, getBonusHours, hourlyGrossForMonth, monthKey, socialForMonth } from '@/lib/payroll';
 import { PWAInstallCard } from '@/components/PWAInstallCard';
 import LegislationSettingsCard from '@/components/LegislationSettingsCard';
+import NumericInput from '@/components/NumericInput';
 
 const SALARY_TYPE_OPTIONS: { value: SalaryType; label: string }[] = [
   { value: 'hourly_gross', label: 'Saatlik Brüt Ücret' },
@@ -50,17 +51,28 @@ function Section({ title, subtitle, children, defaultOpen = false }: { title: st
   );
 }
 
-function Field({ label, value, onChange, suffix, hint }: { label: string; value: number | string; onChange: (v: string) => void; suffix?: string; hint?: string }) {
+function Field({
+  label,
+  value,
+  onChangeNumber,
+  suffix,
+  hint,
+}: {
+  label: string;
+  value: number;
+  onChangeNumber: (v: number) => void;
+  suffix?: string;
+  hint?: string;
+}) {
   return (
     <div>
       <label className="text-xs font-medium text-slate-600 block mb-1">{label}</label>
       <div className="relative">
-        <input
-          type="number"
-          inputMode="decimal"
+        <NumericInput
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="num w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          onChangeNumber={onChangeNumber}
+          placeholder="0"
+          className={`num w-full border border-slate-200 rounded-xl pl-3 ${suffix ? 'pr-12' : 'pr-3'} py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary`}
         />
         {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">{suffix}</span>}
       </div>
@@ -77,11 +89,6 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
 
   const update = (patch: Partial<Settings>) => {
     setData({ ...data, settings: { ...s, ...patch } });
-  };
-
-  const num = (v: string): number => {
-    const n = Number(v);
-    return isNaN(n) ? 0 : n;
   };
 
   const salaryType: SalaryType = s.salaryType ?? 'hourly_gross';
@@ -184,6 +191,7 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
   };
 
   const activeSocial = socialForMonth(s, year, month);
+  const activeMonthPayroll = computePayroll(year, month, data.entries, s, effectiveCarried);
 
   const updateSocial = (patch: MonthlySocialOverride) => {
     const hasHistory = Object.keys(s.monthlySocialHistory ?? {}).length > 0;
@@ -328,7 +336,7 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
         <Field
           label={salaryMeta[salaryType].label}
           value={salaryInputValue}
-          onChange={(v) => updateSalaryAmount(num(v))}
+          onChangeNumber={updateSalaryAmount}
           suffix={salaryMeta[salaryType].suffix}
           hint={salaryMeta[salaryType].hint}
         />
@@ -362,24 +370,24 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
         <Field
           label="Aylık Sabit İkramiye (Saat)"
           value={bonusHoursValue}
-          onChange={(v) => update({ bonusHours: Math.max(0, num(v)) })}
+          onChangeNumber={(v) => update({ bonusHours: Math.max(0, v) })}
           suffix="saat"
           hint="Varsayılan 75 saattir. İkramiye almıyorsanız 0 girebilirsiniz."
         />
 
-        <Field label="Sendika Aidatı Çarpanı (Saat)" value={s.unionHours} onChange={(v) => update({ unionHours: num(v) })} suffix="saat" hint="Sendika aidatı = bu saat x brüt saat ücreti (varsayılan 7,5)." />
+        <Field label="Sendika Aidatı Çarpanı (Saat)" value={s.unionHours} onChangeNumber={(v) => update({ unionHours: v })} suffix="saat" hint="Sendika aidatı = bu saat x brüt saat ücreti (varsayılan 7,5)." />
       </Section>
 
       <Section title="2. Vardiya ve Mesai Oranları" subtitle="Gece farkı ve fazla mesai çarpanları">
-        <Field label="Gece Vardiyası Farkı Oranı" value={s.nightRatePct} onChange={(v) => update({ nightRatePct: num(v) })} suffix="%" hint="Gece farkı = gece saati x brüt saat ücreti x oran." />
+        <Field label="Gece Vardiyası Farkı Oranı" value={s.nightRatePct} onChangeNumber={(v) => update({ nightRatePct: v })} suffix="%" hint="Gece farkı = gece saati x brüt saat ücreti x oran." />
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Fazla Mesai — Hafta İçi" value={s.weekdayMultiplier} onChange={(v) => update({ weekdayMultiplier: num(v) })} suffix="x" />
-          <Field label="Fazla Mesai — Pazar / Tatil" value={s.holidayMultiplier} onChange={(v) => update({ holidayMultiplier: num(v) })} suffix="x" />
+          <Field label="Fazla Mesai — Hafta İçi" value={s.weekdayMultiplier} onChangeNumber={(v) => update({ weekdayMultiplier: v })} suffix="x" />
+          <Field label="Fazla Mesai — Pazar / Tatil" value={s.holidayMultiplier} onChangeNumber={(v) => update({ holidayMultiplier: v })} suffix="x" />
         </div>
       </Section>
 
       <Section title="3. Kümülatif Matrah ve Vergi Devri" subtitle="Önceki aylardan matrah devri ve istisna motoru">
-        <Field label="Devreden Kümülatif Vergi Matrahı" value={s.carriedTaxBase} onChange={(v) => update({ carriedTaxBase: num(v) })} suffix="TL" hint={s.autoCarry ? "Ocak ayının başlangıç matrahı olarak kullanılır; sonraki aylar kayıtlarınızdan otomatik toplanır." : "Önceki aylardan devreden gelir vergisi matrahı. Dilim geçişleri buna göre hesaplanır."} />
+        <Field label="Devreden Kümülatif Vergi Matrahı" value={s.carriedTaxBase} onChangeNumber={(v) => update({ carriedTaxBase: v })} suffix="TL" hint={s.autoCarry ? "Ocak ayının başlangıç matrahı olarak kullanılır; sonraki aylar kayıtlarınızdan otomatik toplanır." : "Önceki aylardan devreden gelir vergisi matrahı. Dilim geçişleri buna göre hesaplanır."} />
         <label className="flex items-center justify-between bg-primary-light/60 rounded-xl px-3 py-3 cursor-pointer">
           <span>
             <span className="text-xs font-medium text-slate-800 block">Önceki aylardan otomatik topla (Otomatik Devir)</span>
@@ -408,33 +416,130 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
       />
 
       <Section title="4. Yan Haklar ve Yardımlar" subtitle="Çocuk, yakacak ve ek kalemler">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs font-medium text-slate-600 block mb-1">Çocuk Sayısı</label>
-            <div className="flex gap-1.5">
-              {[0, 1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  onClick={() => update({ childCount: n })}
-                  className={`num flex-1 rounded-xl border py-2 text-xs font-semibold transition active:scale-95 ${
-                    (s.childCount ?? 0) === n
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-white border-slate-200 text-slate-600'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
+        <div>
+          <label className="text-xs font-medium text-slate-600 block mb-1">Çocuk Sayısı</label>
+          <div className="flex gap-1.5">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => update({ childCount: n })}
+                className={`num flex-1 rounded-xl border py-2 text-xs font-semibold transition active:scale-95 ${
+                  (s.childCount ?? 0) === n
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white border-slate-200 text-slate-600'
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-slate-600 block mb-1">
+            Çocuk Başına Yardım ({activeSocial.childAssistKind === 'net' ? 'Net' : 'Brüt'})
+          </label>
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <NumericInput
+                value={activeSocial.childAssistAmount}
+                onChangeNumber={(v) => updateSocial({ childAssistAmount: v })}
+                placeholder="0"
+                className="num w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
+            </div>
+            <div className="flex rounded-xl overflow-hidden border border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={() => updateSocial({ childAssistKind: 'gross' })}
+                className={`px-2.5 py-2.5 text-xs transition ${
+                  activeSocial.childAssistKind === 'gross'
+                    ? 'bg-primary text-white font-medium'
+                    : 'bg-white text-slate-600'
+                }`}
+              >
+                Brüt
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSocial({ childAssistKind: 'net' })}
+                className={`px-2.5 py-2.5 text-xs transition ${
+                  activeSocial.childAssistKind === 'net'
+                    ? 'bg-primary text-white font-medium'
+                    : 'bg-white text-slate-600'
+                }`}
+              >
+                Net
+              </button>
             </div>
           </div>
-          <Field label="Çocuk Başına Yardım" value={activeSocial.childAssistAmount} onChange={(v) => updateSocial({ childAssistAmount: num(v) })} suffix="TL" />
+          <p className="text-[10px] text-slate-400 mt-1">
+            Toplam Çocuk Yardımı:{' '}
+            <strong className="num text-primary">
+              {fmtTL((s.childCount ?? 0) * activeSocial.childAssistAmount)} TL
+            </strong>
+            {activeSocial.childAssistKind === 'net' && (s.childCount ?? 0) > 0 && activeSocial.childAssistAmount > 0 && (
+              <>
+                {' '}
+                (Net → Brüt karşılığı:{' '}
+                <strong className="num text-slate-600">{fmtTL(activeMonthPayroll.childAssist)} TL</strong>)
+              </>
+            )}
+            {' '}(SGK'dan en fazla 2 çocuk istisna; Gelir Vergisi matrahından tamamı düşülür.)
+          </p>
         </div>
-        <p className="text-[10px] text-slate-400">
-          Toplam Çocuk Yardımı: <strong className="num text-primary">{fmtTL((s.childCount ?? 0) * activeSocial.childAssistAmount)} TL</strong>
-          {' '}(SGK'dan en fazla 2 çocuk istisna; Gelir Vergisi matrahından tamamı düşülür.)
-        </p>
-        <Field label="Yakacak Yardımı (Brüt)" value={activeSocial.fuelAssist} onChange={(v) => updateSocial({ fuelAssist: num(v) })} suffix="TL" hint="0 yaparak sıfırlayabilirsiniz; brüt kazanca eklenir." />
-        <Field label="Toplam Yıllık İzin Hakkı (Gün)" value={s.annualLeaveEntitlement} onChange={(v) => update({ annualLeaveEntitlement: num(v) })} suffix="gün" hint="Takvimde Yıllık İzin işaretlenen her gün bu haktan düşülür." />
+
+        <div>
+          <label className="text-xs font-medium text-slate-600 block mb-1">
+            Yakacak Yardımı ({activeSocial.fuelAssistKind === 'net' ? 'Net' : 'Brüt'})
+          </label>
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <NumericInput
+                value={activeSocial.fuelAssist}
+                onChangeNumber={(v) => updateSocial({ fuelAssist: v })}
+                placeholder="0"
+                className="num w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">TL</span>
+            </div>
+            <div className="flex rounded-xl overflow-hidden border border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={() => updateSocial({ fuelAssistKind: 'gross' })}
+                className={`px-2.5 py-2.5 text-xs transition ${
+                  activeSocial.fuelAssistKind === 'gross'
+                    ? 'bg-primary text-white font-medium'
+                    : 'bg-white text-slate-600'
+                }`}
+              >
+                Brüt
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSocial({ fuelAssistKind: 'net' })}
+                className={`px-2.5 py-2.5 text-xs transition ${
+                  activeSocial.fuelAssistKind === 'net'
+                    ? 'bg-primary text-white font-medium'
+                    : 'bg-white text-slate-600'
+                }`}
+              >
+                Net
+              </button>
+            </div>
+          </div>
+          <p className="text-[10px] text-slate-400 mt-1">
+            {activeSocial.fuelAssistKind === 'net'
+              ? activeSocial.fuelAssist > 0
+                ? `Net tutar ${MONTH_NAMES[month]} ayı SGK, Gelir Vergisi ve Damga Vergisine göre otomatik brüte tamamlanır (Brüt: ${fmtTL(activeMonthPayroll.fuelAssist)} TL).`
+                : 'Net seçildiğinde tutar ilgili ayın SGK, Gelir Vergisi ve Damga Vergisi oranlarına göre otomatik brüte tamamlanır.'
+              : '0 yaparak sıfırlayabilirsiniz; brüt kazanca eklenir.'}
+          </p>
+        </div>
+
+        <Field label="Toplam Yıllık İzin Hakkı (Gün)" value={s.annualLeaveEntitlement} onChangeNumber={(v) => update({ annualLeaveEntitlement: v })} suffix="gün" hint="Takvimde Yıllık İzin işaretlenen her gün bu haktan düşülür." />
         {activeSocial.benefits.map((b) => (
           <div key={b.id} className="flex items-center gap-2">
             <input
@@ -444,14 +549,15 @@ export default function SettingsTab({ data, setData, year, month }: Props) {
               placeholder="Adı (ör. Yol Yardımı)"
               className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
-            <input
-              type="number"
-              inputMode="decimal"
-              value={b.amount || ''}
-              onChange={(e) => updateBenefit(b.id, { amount: num(e.target.value) })}
-              placeholder="TL"
-              className="num w-24 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-            />
+            <div className="relative w-24 shrink-0">
+              <NumericInput
+                value={b.amount}
+                onChangeNumber={(v) => updateBenefit(b.id, { amount: v })}
+                placeholder="0"
+                className="num w-full border border-slate-200 rounded-xl pl-2.5 pr-7 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              />
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+            </div>
             <div className="flex rounded-xl overflow-hidden border border-slate-200 shrink-0">
               <button
                 onClick={() => updateBenefit(b.id, { kind: 'gross' })}
