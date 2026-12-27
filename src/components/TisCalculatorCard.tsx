@@ -3,10 +3,12 @@ import { FileSpreadsheet, CheckCircle2, ArrowRightLeft, Sparkles, CalendarCheck2
 import type { AppData } from '@/lib/types';
 import { MONTH_NAMES, fmtTL } from '@/lib/storage';
 import {
+  benefitAmountForDays,
   buildTisUpdatedSettings,
   computeTisRetroactiveDiff,
   enumerateMonthKeys,
   formatStampRatePct,
+  getBaseDays,
   hourlyGrossForMonth,
   monthKey,
   nextMonthKey,
@@ -188,7 +190,11 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
     const childCount = s.childCount ?? 0;
     for (const pm of period) {
       const soc = socialForMonth(s, pm.year, pm.month);
-      const fixedSum = soc.benefits.reduce((acc, b) => acc + Math.max(0, b.amount), 0);
+      const pmBaseDays = getBaseDays(s, pm.year, pm.month);
+      const fixedSum = soc.benefits.reduce(
+        (acc, b) => acc + benefitAmountForDays(b, pmBaseDays),
+        0,
+      );
       const cashSum = (s.monthlyCashBenefits?.[pm.key] ?? []).reduce(
         (acc, b) => acc + Math.max(0, b.grossAmount),
         0,
