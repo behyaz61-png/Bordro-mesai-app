@@ -358,6 +358,9 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               step="0.01"
               value={baseRateStr}
               onChange={(e) => setBaseRateStr(e.target.value)}
+              onBlur={() => {
+                if (baseRateStr.trim() !== '' && parseNum(baseRateStr) === 0) setBaseRateStr('');
+              }}
               placeholder="0"
               className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
             />
@@ -373,7 +376,10 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               step="0.01"
               value={flatStr}
               onChange={(e) => setFlatStr(e.target.value)}
-              placeholder="0,00"
+              onBlur={() => {
+                if (flatStr.trim() !== '' && parseNum(flatStr) === 0) setFlatStr('');
+              }}
+              placeholder="0"
               className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
             />
           </div>
@@ -388,6 +394,9 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               step="0.1"
               value={pctStr}
               onChange={(e) => setPctStr(e.target.value)}
+              onBlur={() => {
+                if (pctStr.trim() !== '' && parseNum(pctStr) === 0) setPctStr('');
+              }}
               placeholder="0"
               className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
             />
@@ -464,7 +473,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="text-[10px] text-slate-500 block mb-1">
-                Yakacak (Brüt)
+                Yakacak ({startSocial.fuelAssistKind === 'net' ? 'Net' : 'Brüt'})
               </label>
               <input
                 type="number"
@@ -479,7 +488,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
             </div>
             <div>
               <label className="text-[10px] text-slate-500 block mb-1">
-                Çocuk / Kişi
+                Çocuk / Kişi{startSocial.childAssistKind === 'net' ? ' (Net)' : ''}
               </label>
               <input
                 type="number"
@@ -503,6 +512,9 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 step="0.1"
                 value={benefitsPctStr}
                 onChange={(e) => setBenefitsPctStr(e.target.value)}
+                onBlur={() => {
+                  if (benefitsPctStr.trim() !== '' && parseNum(benefitsPctStr) === 0) setBenefitsPctStr('');
+                }}
                 placeholder="0"
                 className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
