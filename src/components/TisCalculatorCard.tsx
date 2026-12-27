@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, CheckCircle2, ArrowRightLeft, Sparkles, CalendarCheck2, Trash2 } from 'lucide-react';
 import type { AppData } from '@/lib/types';
 import { MONTH_NAMES, fmtTL } from '@/lib/storage';
 import {
   buildTisUpdatedSettings,
   computeTisRetroactiveDiff,
+  enumerateMonthKeys,
   formatStampRatePct,
   hourlyGrossForMonth,
   monthKey,
@@ -86,20 +87,48 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
   const [benefitsPctStr, setBenefitsPctStr] = useState('');
   const [appliedMsg, setAppliedMsg] = useState<string | null>(null);
 
-  // Sync baseline values only when startKey changes (independent of YearTab filter)
-  useEffect(() => {
-    const { year: sy, month: sm } = parseMonthKey(startKey);
-    const r = hourlyGrossForMonth(s, sy, sm);
-    const soc = socialForMonth(s, sy, sm);
-    setBaseRateStr(r > 0 ? String(r) : '');
-    setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
-    setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
-  }, [startKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const prevStartKeyRef = useRef(startKey);
+  const prevBaselineRef = useRef({
+    rate: initialBaseRate,
+    fuel: initialSocial.fuelAssist,
+    child: initialSocial.childAssistAmount,
+  });
 
   const parseNum = (v: string) => {
     const n = Number(v.replace(',', '.'));
     return isNaN(n) || n < 0 ? 0 : n;
   };
+
+  // Sync baseline values when startKey changes or when Settings values change externally
+  useEffect(() => {
+    const { year: sy, month: sm } = parseMonthKey(startKey);
+    const r = hourlyGrossForMonth(s, sy, sm);
+    const soc = socialForMonth(s, sy, sm);
+    const startChanged = prevStartKeyRef.current !== startKey;
+    const prev = prevBaselineRef.current;
+
+    if (startChanged) {
+      setBaseRateStr(r > 0 ? String(r) : '');
+      setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
+      setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
+    } else {
+      if (r !== prev.rate && (baseRateStr === '' || Math.abs(parseNum(baseRateStr) - prev.rate) < 0.005)) {
+        setBaseRateStr(r > 0 ? String(r) : '');
+      }
+      if (soc.fuelAssist !== prev.fuel && (newFuelStr === '' || Math.abs(parseNum(newFuelStr) - prev.fuel) < 0.005)) {
+        setNewFuelStr(soc.fuelAssist > 0 ? String(soc.fuelAssist) : '');
+      }
+      if (
+        soc.childAssistAmount !== prev.child &&
+        (newChildStr === '' || Math.abs(parseNum(newChildStr) - prev.child) < 0.005)
+      ) {
+        setNewChildStr(soc.childAssistAmount > 0 ? String(soc.childAssistAmount) : '');
+      }
+    }
+
+    prevStartKeyRef.current = startKey;
+    prevBaselineRef.current = { rate: r, fuel: soc.fuelAssist, child: soc.childAssistAmount };
+  }, [startKey, s, baseRateStr, newFuelStr, newChildStr]);
 
   const baseRate = parseNum(baseRateStr);
   const flatIncrease = parseNum(flatStr);
@@ -159,6 +188,31 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
     setNewChildStr((soc.childAssistAmount * factor).toFixed(2));
     setBenefitsPctStr(String(pctIncrease));
   };
+
+  const benefitsSummary = useMemo(() => {
+    const period = enumerateMonthKeys(startKey, safeEndKey);
+    let totalPeriodBase = 0;
+    for (const pm of period) {
+      const soc = socialForMonth(s, pm.year, pm.month);
+      const fixedSum = soc.benefits.reduce((acc, b) => acc + Math.max(0, b.amount), 0);
+      const cashSum = (s.monthlyCashBenefits?.[pm.key] ?? []).reduce(
+        (acc, b) => acc + Math.max(0, b.grossAmount),
+        0,
+      );
+      totalPeriodBase += fixedSum + cashSum;
+    }
+    const startSoc = socialForMonth(s, startParsed.year, startParsed.month);
+    const itemCount =
+      startSoc.benefits.filter((b) => b.amount > 0).length +
+      (s.monthlyCashBenefits?.[startKey]?.filter((b) => b.grossAmount > 0).length ?? 0);
+    const monthlyAvgBase = period.length > 0 ? totalPeriodBase / period.length : 0;
+    return {
+      itemCount,
+      monthlyAvgBase,
+      totalPeriodRaise: totalPeriodBase * (benefitsPctIncrease / 100),
+      monthCount: period.length,
+    };
+  }, [s, startKey, safeEndKey, startParsed, benefitsPctIncrease]);
 
   const handleApplyPermanent = () => {
     const params = {
@@ -459,6 +513,29 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               />
             </div>
           </div>
+          {(benefitsSummary.monthlyAvgBase > 0 || benefitsPctIncrease > 0) && (
+            <p className="text-[10px] text-slate-500 leading-snug">
+              {benefitsSummary.monthlyAvgBase > 0 ? (
+                <>
+                  Mevcut yan haklar{benefitsSummary.itemCount > 0 ? ` (${benefitsSummary.itemCount} kalem)` : ''}:{' '}
+                  <span className="num font-semibold text-slate-700">
+                    {mask(benefitsSummary.monthlyAvgBase)} TL/ay
+                  </span>
+                  {benefitsPctIncrease > 0 && (
+                    <>
+                      {' '}
+                      → {benefitsSummary.monthCount} aylık fark:{' '}
+                      <span className="num font-semibold text-gain">
+                        +{mask(benefitsSummary.totalPeriodRaise)} TL
+                      </span>
+                    </>
+                  )}
+                </>
+              ) : (
+                'Ayarlar → Yan Haklar ve Yardımlar bölümünde tanımlı ek yan hak kalemi bulunmuyor.'
+              )}
+            </p>
+          )}
         </div>
 
         {/* Retroactive difference breakdown */}
@@ -481,15 +558,13 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               <span className="num font-medium text-slate-800">+{mask(diff.nightGrossDiff)} TL</span>
             </div>
           )}
-          {diff.socialGrossDiff !== 0 && (
-            <div className="flex items-center justify-between">
-              <span className="text-slate-600">Sosyal Yardım Farkı</span>
-              <span className="num font-medium text-slate-800">
-                {diff.socialGrossDiff >= 0 ? '+' : '−'}
-                {mask(Math.abs(diff.socialGrossDiff))} TL
-              </span>
-            </div>
-          )}
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600">Sosyal Yardım Farkı</span>
+            <span className="num font-medium text-slate-800">
+              {diff.socialGrossDiff >= 0 ? '+' : '−'}
+              {mask(Math.abs(diff.socialGrossDiff))} TL
+            </span>
+          </div>
           <div className="flex items-center justify-between border-t border-slate-200/80 pt-1.5 mt-1">
             <span className="font-semibold text-slate-800">Toplam Brüt TİS Farkı</span>
             <span className="num font-bold text-primary">+{mask(diff.totalGrossDiff)} TL</span>
