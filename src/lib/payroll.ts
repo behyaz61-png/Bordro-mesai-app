@@ -127,6 +127,161 @@ export function computeTax(
   return { tax: incomeTax, stamp: stampTax, exemption: applied };
 }
 
+export interface EffectiveSocial {
+  childAssistAmount: number;
+  childAssistKind: 'gross' | 'net';
+  fuelAssist: number;
+  fuelAssistKind: 'gross' | 'net';
+  benefits: Benefit[];
+}
+
+export function socialForMonth(s: Settings, year: number, month: number): EffectiveSocial {
+  const target = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const history = s.monthlySocialHistory ?? {};
+  const effectiveKey = Object.keys(history)
+    .filter((key) => key <= target)
+    .sort()
+    .pop();
+  const ov = effectiveKey ? history[effectiveKey] : undefined;
+  return {
+    childAssistAmount: ov?.childAssistAmount ?? s.childAssistAmount ?? 0,
+    childAssistKind: ov?.childAssistKind ?? s.childAssistKind ?? 'gross',
+    fuelAssist: ov?.fuelAssist ?? s.fuelAssist ?? 0,
+    fuelAssistKind: ov?.fuelAssistKind ?? s.fuelAssistKind ?? 'gross',
+    benefits: ov?.benefits ?? s.benefits,
+  };
+}
+
+interface SocialGrossInput {
+  baseRegularGross: number;
+  regularUnion: number;
+  inKindGross: number;
+  tisGross: number;
+  tisSgk: number;
+  tisUnemp: number;
+  tisUnion: number;
+  tisTaxBase: number;
+  carried: number;
+  year: number;
+  month: number;
+  s: Settings;
+  social: EffectiveSocial;
+}
+
+function resolveSocialGross(input: SocialGrossInput): {
+  childAssist: number;
+  childSgkExempt: number;
+  fuelAssist: number;
+} {
+  const {
+    baseRegularGross,
+    regularUnion,
+    inKindGross,
+    tisGross,
+    tisSgk,
+    tisUnemp,
+    tisUnion,
+    tisTaxBase,
+    carried,
+    year,
+    month,
+    s,
+    social,
+  } = input;
+
+  const childCount = s.childCount ?? 0;
+  const rawChildTotal = Math.max(0, childCount * social.childAssistAmount);
+  const rawFuel = Math.max(0, social.fuelAssist);
+  const isChildNet = social.childAssistKind === 'net' && rawChildTotal > 0;
+  const isFuelNet = social.fuelAssistKind === 'net' && rawFuel > 0;
+
+  if (!isChildNet && !isFuelNet) {
+    return {
+      childAssist: rawChildTotal,
+      childSgkExempt: Math.min(childCount, 2) * Math.max(0, social.childAssistAmount),
+      fuelAssist: rawFuel,
+    };
+  }
+
+  const evalNetForSocial = (cGrossTotal: number, fGross: number): number => {
+    const cSgkExempt = childCount > 0 ? (Math.min(childCount, 2) / childCount) * cGrossTotal : 0;
+    const regGross = baseRegularGross + cGrossTotal + fGross;
+    const totGross = regGross + inKindGross + tisGross;
+    const sgkBaseTot = Math.max(0, regGross - cSgkExempt);
+    const sgkApp = Math.min(sgkBaseTot, s.sgkCeiling);
+    const regSgk = sgkApp * SGK_WORKER;
+    const regUnemp = sgkApp * UNEMPLOYMENT_WORKER;
+    const tb =
+      Math.max(0, regGross - cGrossTotal - regSgk - regUnemp - regularUnion) +
+      tisTaxBase +
+      inKindGross;
+    const { tax, stamp, exemption } = computeTax(tb, totGross, carried, year, month, s);
+    return (
+      totGross -
+      (regSgk + tisSgk + regUnemp + tisUnemp + regularUnion + tisUnion + tax + stamp - exemption)
+    );
+  };
+
+  const solveMargin = (
+    targetDelta: number,
+    evalAt: (x: number) => number,
+    baseNet: number,
+  ): number => {
+    if (targetDelta <= 0) return 0;
+    if (evalAt(0) - baseNet >= targetDelta) return 0;
+    let lo = 0;
+    let hi = Math.max(100, targetDelta * 2.5);
+    while (evalAt(hi) - baseNet < targetDelta && hi < 10_000_000) {
+      hi *= 2;
+    }
+    for (let i = 0; i < 48; i++) {
+      const mid = (lo + hi) / 2;
+      if (evalAt(mid) - baseNet >= targetDelta) hi = mid;
+      else lo = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  let childAssist = rawChildTotal;
+  let fuelAssist = rawFuel;
+
+  if (isChildNet && isFuelNet) {
+    fuelAssist = solveMargin(rawFuel, (f) => evalNetForSocial(0, f), evalNetForSocial(0, 0));
+    for (let iter = 0; iter < 3; iter++) {
+      const baseWithoutChild = evalNetForSocial(0, fuelAssist);
+      childAssist = solveMargin(
+        rawChildTotal,
+        (c) => evalNetForSocial(c, fuelAssist),
+        baseWithoutChild,
+      );
+      const baseWithoutFuel = evalNetForSocial(childAssist, 0);
+      fuelAssist = solveMargin(
+        rawFuel,
+        (f) => evalNetForSocial(childAssist, f),
+        baseWithoutFuel,
+      );
+    }
+  } else if (isChildNet) {
+    const baseWithoutChild = evalNetForSocial(0, fuelAssist);
+    childAssist = solveMargin(
+      rawChildTotal,
+      (c) => evalNetForSocial(c, fuelAssist),
+      baseWithoutChild,
+    );
+  } else if (isFuelNet) {
+    const baseWithoutFuel = evalNetForSocial(childAssist, 0);
+    fuelAssist = solveMargin(
+      rawFuel,
+      (f) => evalNetForSocial(childAssist, f),
+      baseWithoutFuel,
+    );
+  }
+
+  const childSgkExempt =
+    childCount > 0 ? (Math.min(childCount, 2) / childCount) * childAssist : 0;
+  return { childAssist, childSgkExempt, fuelAssist };
+}
+
 function solveHourlyGrossForTargetBaseNet(
   targetNet: number,
   year: number,
@@ -146,20 +301,31 @@ function solveHourlyGrossForTargetBaseNet(
     .filter((b) => b.kind === 'net')
     .reduce((a, b) => a + b.amount, 0);
 
-  const childCount = s.childCount ?? 0;
-  const childAssist = childCount * social.childAssistAmount;
-  const childSgkExempt = Math.min(childCount, 2) * social.childAssistAmount;
-  const fuelAssist = social.fuelAssist;
-
   const evalBaseNet = (r: number): number => {
     const normalGross = baseHours * r;
     const bonusGross = bonusH * r;
-    const totalGrossBeforeCeil = normalGross + bonusGross + childAssist + fuelAssist + benefitsGross;
+    const unionDeduction = s.unionHours * r;
+    const baseRegularGross = normalGross + bonusGross + benefitsGross;
+    const { childAssist, childSgkExempt, fuelAssist } = resolveSocialGross({
+      baseRegularGross,
+      regularUnion: unionDeduction,
+      inKindGross: 0,
+      tisGross: 0,
+      tisSgk: 0,
+      tisUnemp: 0,
+      tisUnion: 0,
+      tisTaxBase: 0,
+      carried,
+      year,
+      month,
+      s,
+      social,
+    });
+    const totalGrossBeforeCeil = baseRegularGross + childAssist + fuelAssist;
     const sgkBaseTotal = Math.max(0, totalGrossBeforeCeil - childSgkExempt);
     const sgkApplied = Math.min(sgkBaseTotal, s.sgkCeiling);
     const sgk = sgkApplied * SGK_WORKER;
     const unemployment = sgkApplied * UNEMPLOYMENT_WORKER;
-    const unionDeduction = s.unionHours * r;
     const taxBase = Math.max(0, totalGrossBeforeCeil - childAssist - sgk - unemployment - unionDeduction);
     const { tax: incomeTax, stamp: stampTax, exemption } = computeTax(
       taxBase,
@@ -234,26 +400,7 @@ export function hourlyGrossForMonth(
   return salaryAmt;
 }
 
-export interface EffectiveSocial {
-  childAssistAmount: number;
-  fuelAssist: number;
-  benefits: Benefit[];
-}
 
-export function socialForMonth(s: Settings, year: number, month: number): EffectiveSocial {
-  const target = `${year}-${String(month + 1).padStart(2, '0')}`;
-  const history = s.monthlySocialHistory ?? {};
-  const effectiveKey = Object.keys(history)
-    .filter((key) => key <= target)
-    .sort()
-    .pop();
-  const ov = effectiveKey ? history[effectiveKey] : undefined;
-  return {
-    childAssistAmount: ov?.childAssistAmount ?? s.childAssistAmount ?? 0,
-    fuelAssist: ov?.fuelAssist ?? s.fuelAssist ?? 0,
-    benefits: ov?.benefits ?? s.benefits,
-  };
-}
 
 export function monthKey(year: number, month: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -455,10 +602,6 @@ export function computePayroll(
   const benefitsNet = social.benefits.filter((b) => b.kind === 'net').reduce((a, b) => a + b.amount, 0);
 
   const childCount = s.childCount ?? 0;
-  const childAssist = childCount * social.childAssistAmount;
-  // SGK exemption covers at most two children
-  const childSgkExempt = Math.min(childCount, 2) * social.childAssistAmount;
-  const fuelAssist = social.fuelAssist;
 
   const mKey = monthKey(year, month);
   const cashSocialItems = (s.monthlyCashBenefits?.[mKey] ?? []).filter((b) => b.grossAmount > 0);
@@ -475,17 +618,34 @@ export function computePayroll(
   const tisTaxBase = tisDiff ? Math.max(0, tisDiff.taxBaseDiff) : 0;
   const tisBenefitsNet = tisDiff ? tisDiff.benefitsNetDiff : 0;
 
-  // Regular gross (subject to SGK, up to ceiling)
-  const regularGrossBeforeCeil =
+  const regularUnion = s.unionHours * rate;
+  const baseRegularGross =
     normalGross +
     bonusGross +
     overtimeGross +
     nightGross +
-    childAssist +
-    fuelAssist +
     benefitsGross +
     cashSocialGross +
     extrasGross;
+
+  const { childAssist, childSgkExempt, fuelAssist } = resolveSocialGross({
+    baseRegularGross,
+    regularUnion,
+    inKindGross,
+    tisGross,
+    tisSgk,
+    tisUnemp,
+    tisUnion,
+    tisTaxBase,
+    carried,
+    year,
+    month,
+    s,
+    social,
+  });
+
+  // Regular gross (subject to SGK, up to ceiling)
+  const regularGrossBeforeCeil = baseRegularGross + childAssist + fuelAssist;
 
   // Total gross includes in-kind benefits (ayni yardımlar) and any retroactive TİS diff paid this month
   const totalGrossBeforeCeil = regularGrossBeforeCeil + inKindGross + tisGross;
@@ -504,7 +664,6 @@ export function computePayroll(
   const sgk = regularSgk + tisSgk;
   const unemployment = regularUnemp + tisUnemp;
 
-  const regularUnion = s.unionHours * rate;
   const unionDeduction = regularUnion + tisUnion;
 
   // Income-tax base: child assistance is exempt; in-kind benefits and TİS diff tax base are added to income-tax and stamp-tax bases.
@@ -621,8 +780,26 @@ export function computePayroll(
     { label: 'Sabit İkramiye Brütü', detail: `${bonusHours} saat x ${rate.toFixed(2)} TL`, amount: bonusGross, kind: 'earning' },
     { label: 'Fazla Mesai Brüt Toplamı', detail: `${overtimeHours.toFixed(1)} saat`, amount: overtimeGross, kind: 'earning' },
     { label: 'Gece Vardiyası Farkı', detail: `${nightHours.toFixed(1)} saat`, amount: nightGross, kind: 'earning' },
-    { label: 'Çocuk Yardımı', detail: childCount > 0 ? `${childCount} çocuk x ${social.childAssistAmount.toFixed(2)} TL` : undefined, amount: childAssist, kind: 'earning' },
-    { label: 'Yakacak Yardımı (Brüt)', amount: fuelAssist, kind: 'earning' },
+    {
+      label: social.childAssistKind === 'net' ? 'Çocuk Yardımı (Net→Brüt)' : 'Çocuk Yardımı',
+      detail:
+        childCount > 0
+          ? social.childAssistKind === 'net' && social.childAssistAmount > 0
+            ? `${childCount} çocuk x ${fmtTL(social.childAssistAmount)} TL net (${fmtTL(childAssist / childCount)} TL brüt)`
+            : `${childCount} çocuk x ${social.childAssistAmount.toFixed(2)} TL`
+          : undefined,
+      amount: childAssist,
+      kind: 'earning',
+    },
+    {
+      label: social.fuelAssistKind === 'net' ? 'Yakacak Yardımı (Net→Brüt)' : 'Yakacak Yardımı (Brüt)',
+      detail:
+        social.fuelAssistKind === 'net' && social.fuelAssist > 0
+          ? `Net ${fmtTL(social.fuelAssist)} TL brüte tamamlandı`
+          : undefined,
+      amount: fuelAssist,
+      kind: 'earning',
+    },
     ...(benefitsGross > 0 ? [{ label: 'Diğer Sabit Yardımlar (Brüt)', amount: benefitsGross, kind: 'earning' as const }] : []),
     ...(cashSocialGross > 0 ? [{ label: 'Nakit Sosyal Yardımlar (Brüt)', detail: cashSocialItems.map((b) => b.name).join(', '), amount: cashSocialGross, kind: 'earning' as const }] : []),
     ...(inKindGross > 0 ? [{ label: 'Ayni Yardımlar (Brüt)', detail: inKindItems.map((b) => b.name).join(', '), amount: inKindGross, kind: 'earning' as const }] : []),
@@ -994,12 +1171,29 @@ export function computeSeverance(
   const social = socialForMonth(s, refYear, refMonth);
   const monthlyBaseGross = 225 * rate;
   const monthlyBonusGross = getBonusHours(s) * rate;
-  const childAssist = (s.childCount ?? 0) * social.childAssistAmount;
-  const fuelAssist = social.fuelAssist;
-  const childAndFuelAssist = childAssist + fuelAssist;
   const benefitsGross = social.benefits
     .filter((b) => b.kind === 'gross')
     .reduce((a, b) => a + b.amount, 0);
+  const { childAssist, fuelAssist } = resolveSocialGross({
+    baseRegularGross: monthlyBaseGross + monthlyBonusGross + benefitsGross,
+    regularUnion: s.unionHours * rate,
+    inKindGross: 0,
+    tisGross: 0,
+    tisSgk: 0,
+    tisUnemp: 0,
+    tisUnion: 0,
+    tisTaxBase: 0,
+    carried: s.autoCarry
+      ? refMonth > 0
+        ? computeCarriedTaxBase(refYear, refMonth, s, {})
+        : 0
+      : s.carriedTaxBase,
+    year: refYear,
+    month: refMonth,
+    s,
+    social,
+  });
+  const childAndFuelAssist = childAssist + fuelAssist;
 
   const dressedGross = monthlyBaseGross + monthlyBonusGross + childAndFuelAssist + benefitsGross;
   const ceiling = s.severanceCeiling > 0 ? s.severanceCeiling : 0;
@@ -1288,7 +1482,9 @@ function buildRateAndSocialSettings(
           : oldSocial.fuelAssist * (1 + pctFactor);
       nextSocialHistory[item.key] = {
         childAssistAmount: resolvedChildAssistAmount,
+        childAssistKind: oldSocial.childAssistKind,
         fuelAssist: resolvedFuelAssist,
+        fuelAssistKind: oldSocial.fuelAssistKind,
         benefits: updatedBenefits,
       };
       if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
@@ -1557,7 +1753,9 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
     nextHourlyHistory[item.key] = roundedRate;
     nextSocialHistory[item.key] = {
       childAssistAmount: resolvedChildAssistAmount,
+      childAssistKind: oldSocial.childAssistKind,
       fuelAssist: resolvedFuelAssist,
+      fuelAssistKind: oldSocial.fuelAssistKind,
       benefits: updatedBenefits,
     };
     if (nextCashBenefits && nextCashBenefits[item.key]?.length && pctFactor > 0) {
