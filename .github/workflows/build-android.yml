@@ -30,14 +30,13 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          keytool -genkey -v -keystore release-key.jks -alias bordro-key -keyalg RSA -keysize 2048 -validity 10000 -storepass Bordro2026! -keypass Bordro2026! -dname "CN=BordroMesai, OU=App, O=Dev, L=Bursa, ST=Bursa, C=TR"
+          keytool -export -rfc -keystore ../release-key.jks -alias bordro-key -storepass Bordro2026! -file ../upload_certificate.pem
           ./gradlew assembleDebug
-          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/release-key.jks -Pandroid.injected.signing.store.password=Bordro2026! -Pandroid.injected.signing.key.alias=bordro-key -Pandroid.injected.signing.key.password=Bordro2026!
+          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/../release-key.jks -Pandroid.injected.signing.store.password=Bordro2026! -Pandroid.injected.signing.key.alias=bordro-key -Pandroid.injected.signing.key.password=Bordro2026!
       - uses: actions/upload-artifact@v4
         with:
           name: Bordro-Mesai-Android-Paketleri
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
-            android/release-key.jks
-
+            upload_certificate.pem
