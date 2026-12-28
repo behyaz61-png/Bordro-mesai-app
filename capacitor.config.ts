@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.bordro.mesaihesaplama',
+  appId: 'com.vardiyabordro.app',
   appName: 'Bordro & Mesai Hesaplama',
   webDir: 'dist',
   server: {
