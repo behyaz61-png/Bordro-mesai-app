@@ -13,14 +13,14 @@ export function PWAInstallCard() {
 
   return (
     <>
-      <div className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-primary flex items-center justify-between gap-3">
+      <div className="card-signature text-white rounded-2xl shadow-md p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Smartphone size={16} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-slate-900">Ana Ekrana Ekle</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-xs font-bold text-white">Ana Ekrana Ekle</p>
+            <p className="text-[10px] text-sky-100 mt-0.5">
               Tam ekran ve çevrimdışı uygulama olarak kullanın
             </p>
           </div>
@@ -29,7 +29,7 @@ export function PWAInstallCard() {
           <button
             type="button"
             onClick={install}
-            className="shrink-0 flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white active:scale-95 transition"
+            className="shrink-0 flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-primary active:scale-95 transition shadow-sm"
           >
             <Download size={14} /> Yükle
           </button>
@@ -37,7 +37,7 @@ export function PWAInstallCard() {
           <button
             type="button"
             onClick={() => setShowIOSGuide(true)}
-            className="shrink-0 flex items-center gap-1.5 rounded-xl bg-primary-light px-3 py-2 text-xs font-semibold text-primary active:scale-95 transition"
+            className="shrink-0 flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-primary active:scale-95 transition shadow-sm"
           >
             <Share size={14} /> Yükle
           </button>
