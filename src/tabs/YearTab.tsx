@@ -83,45 +83,45 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
       </div>
 
       <div className="px-4 pt-3 grid grid-cols-2 gap-3">
-        <div className="bg-primary rounded-2xl px-4 py-4 text-white shadow-sm col-span-2 border-b-4 border-claret">
+        <div className="card-signature rounded-2xl px-4 py-4 text-white shadow-sm col-span-2">
           <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-sky-100 font-medium">
             <Banknote size={13} /> Yıl Boyunca Toplam Net Kazanç
           </div>
-          <p className="num text-2xl font-bold mt-1">{fmtTL(totals.net)} TL</p>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-slate-200">
+          <p className="num text-2xl font-bold mt-1 text-white">{fmtTL(totals.net)} TL</p>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-sky-100">
             <Wallet size={12} className="text-emerald-300" />
-            Toplam Brüt: <span className="num font-semibold">{fmtTL(totals.gross)} TL</span>
+            Toplam Brüt: <span className="num font-semibold text-white">{fmtTL(totals.gross)} TL</span>
           </div>
         </div>
 
-        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
-            <Clock size={12} className="text-primary" /> Fazla Mesai
+        <div className="card-signature rounded-2xl px-4 py-3.5 shadow-sm text-white">
+          <div className="flex items-center gap-1.5 text-[10px] text-sky-100 uppercase tracking-wide">
+            <Clock size={12} className="text-sky-200" /> Fazla Mesai
           </div>
-          <p className="num text-lg font-bold text-slate-900 mt-1">{totals.otHours.toFixed(1)} saat</p>
-          <p className="num text-[11px] text-gain font-semibold">{fmtTL(totals.otGross)} TL</p>
+          <p className="num text-lg font-bold text-white mt-1">{totals.otHours.toFixed(1)} saat</p>
+          <p className="num text-[11px] text-emerald-200 font-semibold">{fmtTL(totals.otGross)} TL</p>
         </div>
 
-        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
-            <MoonStar size={12} className="text-indigo-400" /> Gece Vardiyası
+        <div className="card-signature rounded-2xl px-4 py-3.5 shadow-sm text-white">
+          <div className="flex items-center gap-1.5 text-[10px] text-sky-100 uppercase tracking-wide">
+            <MoonStar size={12} className="text-sky-200" /> Gece Vardiyası
           </div>
-          <p className="num text-lg font-bold text-slate-900 mt-1">{totals.nightHours.toFixed(1)} saat</p>
+          <p className="num text-lg font-bold text-white mt-1">{totals.nightHours.toFixed(1)} saat</p>
         </div>
 
-        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
-            <Landmark size={12} className="text-loss" /> Gelir Vergisi (Net)
+        <div className="card-signature rounded-2xl px-4 py-3.5 shadow-sm text-white">
+          <div className="flex items-center gap-1.5 text-[10px] text-sky-100 uppercase tracking-wide">
+            <Landmark size={12} className="text-rose-200" /> Gelir Vergisi (Net)
           </div>
-          <p className="num text-base font-bold text-loss mt-1">{fmtTL(Math.max(0, totals.incomeTax))} TL</p>
-          <p className="text-[10px] text-slate-400">İstisna: {fmtTL(totals.exemption)} TL</p>
+          <p className="num text-base font-bold text-white mt-1">{fmtTL(Math.max(0, totals.incomeTax))} TL</p>
+          <p className="text-[10px] text-sky-100">İstisna: {fmtTL(totals.exemption)} TL</p>
         </div>
 
-        <div className="bg-card rounded-2xl px-4 py-3.5 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase tracking-wide">
-            <PiggyBank size={12} className="text-loss" /> SGK Kesintisi
+        <div className="card-signature rounded-2xl px-4 py-3.5 shadow-sm text-white">
+          <div className="flex items-center gap-1.5 text-[10px] text-sky-100 uppercase tracking-wide">
+            <PiggyBank size={12} className="text-rose-200" /> SGK Kesintisi
           </div>
-          <p className="num text-base font-bold text-loss mt-1">{fmtTL(totals.sgk)} TL</p>
+          <p className="num text-base font-bold text-white mt-1">{fmtTL(totals.sgk)} TL</p>
         </div>
       </div>
 
@@ -148,10 +148,10 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
       {/* Monthly table */}
       <div className="px-4 pt-5">
         <h2 className="text-sm font-semibold text-slate-900 mb-2">Aylık Dağılım</h2>
-        <div className="bg-card rounded-2xl shadow-sm overflow-hidden">
+        <div className="card-signature rounded-2xl shadow-sm overflow-hidden text-white">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 text-slate-500">
+              <tr className="bg-white/10 text-sky-100">
                 <th className="text-left font-medium px-3 py-2">Ay</th>
                 <th className="text-right font-medium px-3 py-2">Net (TL)</th>
                 <th className="text-right font-medium px-3 py-2">FM (saat)</th>
@@ -163,25 +163,25 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
                 const hasData = r.totalGross > 0;
                 const earnedNet = r.netSalary + r.netDeductions;
                 return (
-                  <tr key={m} className="border-t border-slate-100">
-                    <td className="px-3 py-2 text-slate-700 font-medium">{MONTH_NAMES[m]}</td>
-                    <td className={`num px-3 py-2 text-right font-semibold ${hasData ? 'text-gain' : 'text-slate-300'}`}>
+                  <tr key={m} className="border-t border-white/20">
+                    <td className="px-3 py-2 text-white font-medium">{MONTH_NAMES[m]}</td>
+                    <td className={`num px-3 py-2 text-right font-semibold ${hasData ? 'text-emerald-200' : 'text-white/40'}`}>
                       {hasData ? fmtTL(earnedNet) : '—'}
                     </td>
-                    <td className={`num px-3 py-2 text-right ${hasData ? 'text-primary' : 'text-slate-300'}`}>
+                    <td className={`num px-3 py-2 text-right ${hasData ? 'text-white' : 'text-white/40'}`}>
                       {hasData ? r.overtimeHours.toFixed(1) : '—'}
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-1">
-                        <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-1.5 flex-1 bg-white/20 rounded-full overflow-hidden">
                           {hasData && (
                             <div
-                              className="h-full bg-primary rounded-full"
+                              className="h-full bg-white rounded-full"
                               style={{ width: `${(earnedNet / maxNet) * 100}%` }}
                             />
                           )}
                         </div>
-                        <div className="h-1.5 w-8 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-1.5 w-8 bg-white/20 rounded-full overflow-hidden">
                           {r.overtimeHours > 0 && (
                             <div
                               className="h-full bg-accent rounded-full"
