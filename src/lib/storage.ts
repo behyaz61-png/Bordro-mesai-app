@@ -127,6 +127,9 @@ export function mergeSettings(rawSettings?: Partial<Settings> | null, nowIso = n
   if (typeof merged.remoteAutoSync !== 'boolean') {
     merged.remoteAutoSync = DEFAULT_SETTINGS.remoteAutoSync;
   }
+  if (typeof merged.deductSickLeave !== 'boolean') {
+    merged.deductSickLeave = DEFAULT_SETTINGS.deductSickLeave;
+  }
   if (typeof merged.remoteConfigUrl !== 'string') {
     merged.remoteConfigUrl = DEFAULT_SETTINGS.remoteConfigUrl;
   }
