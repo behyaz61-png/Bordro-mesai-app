@@ -379,7 +379,7 @@ export default function BordroOcrCard({
   };
 
   return (
-    <section className="bg-card rounded-2xl shadow-sm overflow-hidden border border-slate-100">
+    <section className="card-signature text-white rounded-2xl shadow-md overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -387,39 +387,39 @@ export default function BordroOcrCard({
         className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-claret/10 text-claret flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Camera size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-white">
               📸 Bordro Fotoğrafından Otomatik Kur
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+            <p className="text-[11px] text-sky-100 mt-0.5 truncate">
               Cihaz içi Türkçe OCR · Sunucuya veri göndermez
             </p>
           </div>
         </div>
         <ChevronDown
           size={18}
-          className={`text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`text-white/75 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-2 space-y-3.5 border-t border-slate-100">
-          <p className="text-xs text-slate-500 leading-relaxed">
+        <div className="px-4 pb-4 pt-3 space-y-3.5 border-t border-white/20">
+          <p className="text-xs text-sky-100 leading-relaxed">
             Bordro fotoğrafınızı yükleyin; saatlik/aylık ücret, gün esası, kümülatif matrah ve ek kalemler cihazınızda çözümlenip ayarlara aktarılsın.
           </p>
 
           {/* 1. Bordro Slot */}
-          <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 space-y-2.5">
+          <div className="rounded-xl border border-white/20 bg-white/10 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-800">1. Bordro Fotoğrafı</span>
+              <span className="text-xs font-semibold text-white">1. Bordro Fotoğrafı</span>
               {slot1 && (
                 <button
                   type="button"
                   onClick={() => clearSlot(1)}
-                  className="text-[11px] font-medium text-loss flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-red-50 transition"
+                  className="text-[11px] font-medium text-rose-200 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-white/10 transition"
                 >
                   <Trash2 size={12} /> Kaldır
                 </button>
@@ -427,15 +427,15 @@ export default function BordroOcrCard({
             </div>
 
             {slot1 ? (
-              <div className="flex items-center gap-3 bg-white rounded-xl p-2 border border-slate-200/80">
+              <div className="flex items-center gap-3 bg-white/15 rounded-xl p-2 border border-white/20">
                 <img
                   src={slot1.thumbUrl}
                   alt="1. Bordro önizleme"
-                  className="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
+                  className="w-14 h-14 rounded-lg object-cover border border-white/25 shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-slate-800 truncate">{slot1.file.name}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-xs font-medium text-white truncate">{slot1.file.name}</p>
+                  <p className="text-[11px] text-sky-100 mt-0.5">
                     {(slot1.file.size / 1024).toFixed(0)} KB
                     {analysis?.payslips[0]?.periodMonth !== null &&
                     analysis?.payslips[0]?.periodMonth !== undefined
@@ -449,17 +449,17 @@ export default function BordroOcrCard({
                 <button
                   type="button"
                   onClick={() => gallery1Ref.current?.click()}
-                  className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:border-primary/40"
+                  className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:bg-white/20"
                 >
-                  <ImagePlus size={15} className="text-primary shrink-0" />
+                  <ImagePlus size={15} className="text-sky-200 shrink-0" />
                   <span className="whitespace-nowrap">Galeriden Seç</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => camera1Ref.current?.click()}
-                  className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:border-primary/40"
+                  className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:bg-white/20"
                 >
-                  <Camera size={15} className="text-claret shrink-0" />
+                  <Camera size={15} className="text-rose-200 shrink-0" />
                   <span className="whitespace-nowrap">Kamera Çek</span>
                 </button>
               </div>
@@ -493,15 +493,15 @@ export default function BordroOcrCard({
             <button
               type="button"
               onClick={() => setShowSlot2(true)}
-              className="w-full min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/40 text-primary text-xs font-medium px-3 py-2.5 active:scale-[0.99] transition hover:bg-primary-light/40"
+              className="w-full min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/40 text-white text-xs font-medium px-3 py-2.5 active:scale-[0.99] transition hover:bg-white/10"
             >
               <Plus size={14} className="shrink-0" />
               Daha Kesin Sonuç İçin 2. Bordro Ekle (Opsiyonel — Farklı Bir Ay)
             </button>
           ) : (
-            <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 space-y-2.5">
+            <div className="rounded-xl border border-white/20 bg-white/10 p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800">
+                <span className="text-xs font-semibold text-white">
                   2. Bordro Fotoğrafı (Farklı Ay)
                 </span>
                 <button
@@ -510,22 +510,22 @@ export default function BordroOcrCard({
                     clearSlot(2);
                     setShowSlot2(false);
                   }}
-                  className="text-[11px] font-medium text-slate-500 hover:text-loss py-1 px-2 rounded-lg"
+                  className="text-[11px] font-medium text-sky-100 hover:text-white py-1 px-2 rounded-lg"
                 >
                   Kapat
                 </button>
               </div>
 
               {slot2 ? (
-                <div className="flex items-center gap-3 bg-white rounded-xl p-2 border border-slate-200/80">
+                <div className="flex items-center gap-3 bg-white/15 rounded-xl p-2 border border-white/20">
                   <img
                     src={slot2.thumbUrl}
                     alt="2. Bordro önizleme"
-                    className="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0"
+                    className="w-14 h-14 rounded-lg object-cover border border-white/25 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-slate-800 truncate">{slot2.file.name}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-xs font-medium text-white truncate">{slot2.file.name}</p>
+                    <p className="text-[11px] text-sky-100 mt-0.5">
                       {(slot2.file.size / 1024).toFixed(0)} KB
                       {analysis?.payslips[1]?.periodMonth !== null &&
                       analysis?.payslips[1]?.periodMonth !== undefined
@@ -536,7 +536,7 @@ export default function BordroOcrCard({
                   <button
                     type="button"
                     onClick={() => clearSlot(2)}
-                    className="p-2 text-loss rounded-lg hover:bg-red-50"
+                    className="p-2 text-rose-200 rounded-lg hover:bg-white/10"
                     aria-label="2. Bordroyu Sil"
                   >
                     <Trash2 size={14} />
@@ -547,17 +547,17 @@ export default function BordroOcrCard({
                   <button
                     type="button"
                     onClick={() => gallery2Ref.current?.click()}
-                    className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition"
+                    className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:bg-white/20"
                   >
-                    <ImagePlus size={15} className="text-primary shrink-0" />
+                    <ImagePlus size={15} className="text-sky-200 shrink-0" />
                     <span className="whitespace-nowrap">Galeriden Seç</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => camera2Ref.current?.click()}
-                    className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition"
+                    className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-semibold px-3 py-2.5 active:scale-[0.98] transition hover:bg-white/20"
                   >
-                    <Camera size={15} className="text-claret shrink-0" />
+                    <Camera size={15} className="text-rose-200 shrink-0" />
                     <span className="whitespace-nowrap">Kamera Çek</span>
                   </button>
                 </div>
@@ -593,7 +593,7 @@ export default function BordroOcrCard({
               type="button"
               disabled={running}
               onClick={runOcrAnalysis}
-              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-primary text-white py-3 px-4 text-xs font-semibold shadow-sm active:scale-[0.98] transition disabled:opacity-60"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-white text-primary py-3 px-4 text-xs font-bold shadow-sm active:scale-[0.98] transition disabled:opacity-60"
             >
               {running ? (
                 <>
@@ -612,56 +612,56 @@ export default function BordroOcrCard({
           {/* Progress Bar */}
           {running && (
             <div className="space-y-1.5">
-              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
                 <div
-                  className="h-full bg-primary transition-all duration-200"
+                  className="h-full bg-white transition-all duration-200"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
-              <p className="text-[11px] text-slate-500 text-center">{progressLabel}</p>
+              <p className="text-[11px] text-sky-100 text-center">{progressLabel}</p>
             </div>
           )}
 
           {/* Error Banner */}
           {errorMsg && (
-            <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 px-3 py-2.5 text-xs text-loss">
-              <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-xl bg-rose-500/25 border border-rose-200/40 px-3 py-2.5 text-xs text-rose-100">
+              <AlertTriangle size={15} className="shrink-0 mt-0.5 text-rose-200" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Results & Editable Summary */}
           {analysis && draft && (
-            <div className="pt-2 border-t border-slate-100 space-y-3.5">
+            <div className="pt-3 border-t border-white/20 space-y-3.5">
               {analysis.detectedSummary.length > 0 && (
-                <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-                  <p className="text-[11px] font-semibold text-slate-700 mb-1">
+                <div className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
+                  <p className="text-[11px] font-semibold text-white mb-1">
                     Bordrodan Okunan Değerler
                   </p>
-                  <p className="text-[11px] text-slate-600 leading-relaxed num">
+                  <p className="text-[11px] text-sky-100 leading-relaxed num">
                     {analysis.detectedSummary.join(' · ')}
                   </p>
                 </div>
               )}
 
               {analysis.comparisonNote && (
-                <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-[11px] text-emerald-900">
-                  <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-gain" />
+                <div className="flex items-start gap-2 rounded-xl bg-emerald-400/20 border border-emerald-200/40 px-3 py-2.5 text-[11px] text-emerald-100">
+                  <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-emerald-200" />
                   <span>{analysis.comparisonNote}</span>
                 </div>
               )}
 
               {analysis.showThirtyDayWarning && (
-                <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-[11px] text-amber-900 leading-relaxed">
-                  <Info size={14} className="shrink-0 mt-0.5 text-amber-600" />
+                <div className="flex items-start gap-2 rounded-xl bg-amber-400/20 border border-amber-200/40 px-3 py-2.5 text-[11px] text-amber-100 leading-relaxed">
+                  <Info size={14} className="shrink-0 mt-0.5 text-amber-200" />
                   <span>{THIRTY_DAY_WARNING_TEXT}</span>
                 </div>
               )}
 
               {/* 4-Scenario Reverse Verification */}
               {analysis.scenarios.length > 0 && (
-                <div className="rounded-xl bg-primary-light/40 border border-primary/15 p-3 space-y-1.5">
-                  <p className="text-[11px] font-semibold text-primary">
+                <div className="rounded-xl bg-white/10 border border-white/20 p-3 space-y-1.5">
+                  <p className="text-[11px] font-semibold text-white">
                     4 Senaryolu Tersine Doğrulama Testi (Geçici Kazançlar Dahil)
                   </p>
                   <div className="space-y-1">
@@ -673,8 +673,8 @@ export default function BordroOcrCard({
                           key={`${sc.salaryType}-${sc.monthBasis}`}
                           className={`flex items-center justify-between gap-2 text-[11px] px-2 py-1 rounded-lg ${
                             isBest
-                              ? 'bg-white text-slate-900 font-semibold shadow-2xs'
-                              : 'text-slate-500'
+                              ? 'bg-white text-primary font-semibold shadow-2xs'
+                              : 'text-sky-100'
                           }`}
                         >
                           <span className="truncate">
@@ -696,12 +696,12 @@ export default function BordroOcrCard({
 
               {/* Core Settings Fields */}
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-slate-800">
+                <p className="text-xs font-semibold text-white">
                   Tespit Edilen Temel Ayarlar (Düzenlenebilir)
                 </p>
 
                 <div>
-                  <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                  <label className="text-[11px] font-medium text-sky-100 block mb-1">
                     Ücret Tipi
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -714,8 +714,8 @@ export default function BordroOcrCard({
                           onClick={() => patchDraft({ salaryType: opt.value })}
                           className={`min-h-[40px] rounded-xl border px-2.5 py-2 text-xs font-semibold text-left transition ${
                             active
-                              ? 'bg-primary text-white border-primary'
-                              : 'bg-white border-slate-200 text-slate-700'
+                              ? 'bg-white text-primary border-white shadow-sm'
+                              : 'bg-white/15 border-white/25 text-white/90 hover:bg-white/20'
                           }`}
                         >
                           {opt.label}
@@ -727,7 +727,7 @@ export default function BordroOcrCard({
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       {draft.salaryType.startsWith('hourly')
                         ? 'Saatlik Ücret (TL)'
                         : 'Aylık Maaş (TL)'}
@@ -736,11 +736,11 @@ export default function BordroOcrCard({
                       value={draft.salaryAmount}
                       onChangeNumber={(v) => patchDraft({ salaryAmount: v })}
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Gün Esası
                     </label>
                     <div className="grid grid-cols-2 gap-1">
@@ -756,8 +756,8 @@ export default function BordroOcrCard({
                           onClick={() => patchDraft({ monthBasis: b.v })}
                           className={`min-h-[38px] rounded-xl border px-2 py-2 text-[11px] font-semibold transition ${
                             draft.monthBasis === b.v
-                              ? 'bg-primary text-white border-primary'
-                              : 'bg-white border-slate-200 text-slate-600'
+                              ? 'bg-white text-primary border-white shadow-sm'
+                              : 'bg-white/15 border-white/25 text-white/90 hover:bg-white/20'
                           }`}
                         >
                           {b.label}
@@ -769,7 +769,7 @@ export default function BordroOcrCard({
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Çalışma Saati
                     </label>
                     <NumericInput
@@ -783,11 +783,11 @@ export default function BordroOcrCard({
                         })
                       }
                       placeholder="225"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Çalışılan Gün
                     </label>
                     <NumericInput
@@ -801,56 +801,56 @@ export default function BordroOcrCard({
                         });
                       }}
                       placeholder="30"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       İkramiye (Saat)
                     </label>
                     <NumericInput
                       value={draft.bonusHours}
                       onChangeNumber={(v) => patchDraft({ bonusHours: v })}
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Sendika (Saat)
                     </label>
                     <NumericInput
                       value={draft.unionHours}
                       onChangeNumber={(v) => patchDraft({ unionHours: v })}
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                 </div>
 
                 {draft.bonusHours === 0 && (
-                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
+                  <div className="rounded-xl bg-amber-400/20 border border-amber-200/40 px-3 py-2 text-[11px] text-amber-100 leading-relaxed">
                     ⚠️ Bordroda ikramiye tutarı tespit edilemedi (veya bu aya ait değil). Düzenli ikramiyeniz varsa lütfen saat cinsinden (ör. 75 saat) kontrol edip ekleyin.
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Kümülatif Matrah (TL)
                     </label>
                     <NumericInput
                       value={draft.carriedTaxBase}
                       onChangeNumber={(v) => patchDraft({ carriedTaxBase: v })}
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                    <label className="text-[11px] font-medium text-sky-100 block mb-1">
                       Çocuk Sayısı
                     </label>
                     <NumericInput
@@ -860,44 +860,44 @@ export default function BordroOcrCard({
                         patchDraft({ childCount: Math.max(0, Math.min(5, v)) })
                       }
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                      className="num w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
                     />
                   </div>
                 </div>
 
-                <label className="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                <label className="flex items-center gap-2 text-[11px] text-sky-100 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={draft.autoCarry}
                     onChange={(e) => patchDraft({ autoCarry: e.target.checked })}
-                    className="rounded border-slate-300 text-primary focus:ring-primary"
+                    className="rounded border-white/40 accent-white"
                   />
                   <span>Önceki aylardan otomatik matrah devrini aktif tut</span>
                 </label>
               </div>
 
               {/* Detected Extra Items with 3-Option Payment Mode */}
-              <div className="space-y-2.5 pt-2 border-t border-slate-100">
+              <div className="space-y-2.5 pt-3 border-t border-white/20">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold text-slate-800">
+                    <p className="text-xs font-semibold text-white">
                       Tespit Edilen Ek Kalemler ve Ödeme Tipi
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-[10px] text-sky-100 mt-0.5">
                       Günlük seçilen kalemler otomatik olarak {draft.payslipWorkDays} güne bölünür
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={addCustomExtraItem}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-primary px-2.5 py-1.5 rounded-lg bg-primary-light/60 hover:bg-primary-light transition shrink-0"
+                    className="flex items-center gap-1 text-[11px] font-semibold text-primary px-2.5 py-1.5 rounded-lg bg-white hover:bg-sky-50 transition shrink-0 shadow-sm"
                   >
                     <Plus size={12} /> Kalem Ekle
                   </button>
                 </div>
 
                 {draft.extraItems.length === 0 ? (
-                  <p className="text-[11px] text-slate-400 bg-slate-50 rounded-xl px-3 py-2.5">
+                  <p className="text-[11px] text-sky-100 bg-white/10 border border-white/20 rounded-xl px-3 py-2.5">
                     Bordroda ek ödeme kalemi tespit edilmedi. Dilerseniz yukarıdan manuel kalem ekleyebilirsiniz.
                   </p>
                 ) : (
@@ -910,8 +910,8 @@ export default function BordroOcrCard({
                           key={item.id}
                           className={`rounded-xl border p-2.5 space-y-2 transition ${
                             item.mode === 'one_time'
-                              ? 'bg-slate-50/70 border-slate-200/70'
-                              : 'bg-white border-slate-200'
+                              ? 'bg-white/5 border-white/15'
+                              : 'bg-white/10 border-white/25'
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -921,7 +921,7 @@ export default function BordroOcrCard({
                               onChange={(e) =>
                                 updateExtraItem(item.id, { name: e.target.value })
                               }
-                              className="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                              className="flex-1 min-w-0 border border-white/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
                             />
                             <div className="relative w-28 shrink-0">
                               <NumericInput
@@ -930,23 +930,23 @@ export default function BordroOcrCard({
                                   updateExtraItem(item.id, { amount: v })
                                 }
                                 placeholder="0"
-                                className="num w-full border border-slate-200 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                className="num w-full border border-white/25 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-semibold bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
                               />
-                              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+                              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white/75">
                                 TL
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => removeExtraItem(item.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-loss hover:bg-red-50 transition shrink-0"
+                              className="p-1.5 rounded-lg text-rose-200 hover:text-white hover:bg-white/10 transition shrink-0"
                               aria-label="Kalemi kaldır"
                             >
                               <Trash2 size={14} />
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+                          <div className="grid grid-cols-3 gap-1 bg-white/10 p-1 rounded-xl">
                             {EXTRA_MODE_OPTIONS.map((opt) => {
                               const active = item.mode === opt.value;
                               const isSimOnly = item.category === 'overtime' || item.category === 'night';
@@ -962,11 +962,11 @@ export default function BordroOcrCard({
                                   className={`min-h-[34px] rounded-lg px-1.5 py-1 text-[11px] font-medium transition ${
                                     active
                                       ? opt.value === 'one_time'
-                                        ? 'bg-slate-700 text-white shadow-2xs'
-                                        : 'bg-primary text-white shadow-2xs'
+                                        ? 'bg-white/30 text-white font-semibold shadow-2xs'
+                                        : 'bg-white text-primary font-semibold shadow-2xs'
                                       : lockedOut
-                                        ? 'text-slate-300 cursor-not-allowed'
-                                        : 'text-slate-600 hover:text-slate-900'
+                                        ? 'text-white/35 cursor-not-allowed'
+                                        : 'text-white/80 hover:text-white'
                                   }`}
                                 >
                                   {opt.label}
@@ -976,18 +976,18 @@ export default function BordroOcrCard({
                           </div>
 
                           {item.mode === 'daily_worked' && (
-                            <p className="text-[10px] text-primary font-medium num">
+                            <p className="text-[10px] text-sky-100 font-medium num">
                               Günlük: {fmtTL(dailyVal)} TL/gün ({fmtTL(item.amount)} TL ÷{' '}
                               {draft.payslipWorkDays} gün) · Takvimde çalışılan günle çarpılır
                             </p>
                           )}
                           {item.mode === 'monthly_fixed' && (
-                            <p className="text-[10px] text-gain font-medium num">
+                            <p className="text-[10px] text-emerald-200 font-medium num">
                               Her ay tam tutar ({fmtTL(item.amount)} TL) olarak Ayarlar&apos;a aktarılır
                             </p>
                           )}
                           {item.mode === 'one_time' && (
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-[10px] text-white/75">
                               {item.category === 'overtime' || item.category === 'night'
                                 ? 'Sadece tersine doğrulama testine dahil edilir · Ayarlara aktarılmaz'
                                 : 'Tek seferlik ödeme · Ayarlara kesinlikle aktarılmaz'}
@@ -1005,7 +1005,7 @@ export default function BordroOcrCard({
                 <button
                   type="button"
                   onClick={() => setShowRawText((v) => !v)}
-                  className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-primary transition"
+                  className="flex items-center gap-1.5 text-[11px] font-medium text-sky-100 hover:text-white transition"
                 >
                   <FileText size={13} />
                   {showRawText ? 'Okunan Ham Metni Gizle' : 'Okunan Ham OCR Metnini Gör'}
@@ -1015,7 +1015,7 @@ export default function BordroOcrCard({
                     {analysis.payslips.map((p, idx) => (
                       <pre
                         key={idx}
-                        className="rounded-xl bg-slate-900 text-slate-100 p-3 text-[10px] leading-relaxed overflow-x-auto max-h-40 whitespace-pre-wrap"
+                        className="rounded-xl bg-black/40 border border-white/20 text-slate-100 p-3 text-[10px] leading-relaxed overflow-x-auto max-h-40 whitespace-pre-wrap"
                       >
                         {analysis.payslips.length > 1 ? `--- Bordro ${idx + 1} ---\n` : ''}
                         {p.rawText}
@@ -1029,10 +1029,10 @@ export default function BordroOcrCard({
               <button
                 type="button"
                 onClick={handleApplyToSettings}
-                className={`w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-semibold shadow-sm active:scale-[0.98] transition ${
+                className={`w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold shadow-sm active:scale-[0.98] transition ${
                   appliedOnce
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-gain text-white hover:opacity-95'
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-white text-primary hover:bg-sky-50'
                 }`}
               >
                 <CheckCircle2 size={16} />
