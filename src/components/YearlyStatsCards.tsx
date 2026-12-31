@@ -166,63 +166,63 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
   return (
     <div className="px-4 pt-4 space-y-3">
       {/* 1. Özet Rekorlar Kartı */}
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-[#0077C8]">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#0077C8]/10 text-[#0077C8] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <Trophy size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">Özet Rekorlar</h3>
-              <p className="text-[10px] text-slate-400">{year} yılı öne çıkan performans özeti</p>
+              <h3 className="text-xs font-bold text-white truncate">Özet Rekorlar</h3>
+              <p className="text-[10px] text-sky-100">{year} yılı öne çıkan performans özeti</p>
             </div>
           </div>
           {stats.activeCount > 0 && (
-            <span className="num text-[10px] font-semibold text-[#0077C8] shrink-0">
+            <span className="num text-[10px] font-semibold text-sky-100 shrink-0">
               {stats.activeCount} ay aktif
             </span>
           )}
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-sky-50/70 border border-[#0077C8]/15 p-3">
-            <p className="text-[10px] font-medium text-slate-500">En Yüksek Net Maaş</p>
-            <p className="text-sm font-bold text-slate-900 mt-1 truncate">
+          <div className="rounded-xl bg-white/10 border border-white/20 p-3">
+            <p className="text-[10px] font-medium text-sky-100">En Yüksek Net Maaş</p>
+            <p className="text-sm font-bold text-white mt-1 truncate">
               {stats.bestNet ? MONTH_NAMES[stats.bestNet.m] : '—'}
             </p>
-            <p className="num text-[11px] font-bold text-[#0077C8] mt-0.5">
+            <p className="num text-[11px] font-bold text-emerald-200 mt-0.5">
               {stats.bestNet ? `${mask(earnedNet(stats.bestNet.r))} TL` : 'Veri yok'}
             </p>
           </div>
 
-          <div className="rounded-xl bg-rose-50/70 border border-[#8A1538]/15 p-3">
-            <p className="text-[10px] font-medium text-slate-500">En Çok Mesai Ayı</p>
-            <p className="text-sm font-bold text-slate-900 mt-1 truncate">
+          <div className="rounded-xl bg-white/10 border border-white/20 p-3">
+            <p className="text-[10px] font-medium text-sky-100">En Çok Mesai Ayı</p>
+            <p className="text-sm font-bold text-white mt-1 truncate">
               {stats.bestOt ? MONTH_NAMES[stats.bestOt.m] : '—'}
             </p>
-            <p className="num text-[11px] font-bold text-[#8A1538] mt-0.5">
+            <p className="num text-[11px] font-bold text-sky-100 mt-0.5">
               {stats.bestOt
                 ? `${fmtHours(stats.bestOt.r.overtimeHours)}s · ${mask(stats.bestOt.r.overtimeGross)} TL`
                 : 'Mesai kaydı yok'}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
-            <p className="text-[10px] font-medium text-slate-500">Aylık Ortalama Net</p>
-            <p className="num text-sm font-bold text-slate-900 mt-1">
+          <div className="rounded-xl bg-white/10 border border-white/20 p-3">
+            <p className="text-[10px] font-medium text-sky-100">Aylık Ortalama Net</p>
+            <p className="num text-sm font-bold text-white mt-1">
               {stats.activeCount > 0 ? `${mask(stats.avgNet)} TL` : '—'}
             </p>
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-sky-100 mt-0.5">
               {stats.activeCount > 0 ? `${stats.activeCount} aylık net ortalaması` : 'Henüz veri yok'}
             </p>
           </div>
 
-          <div className="rounded-xl bg-rose-50/40 border border-[#8A1538]/15 p-3">
-            <p className="text-[10px] font-medium text-slate-500">Brütten Kesinti Oranı</p>
-            <p className="num text-sm font-bold text-[#8A1538] mt-1">
+          <div className="rounded-xl bg-white/10 border border-white/20 p-3">
+            <p className="text-[10px] font-medium text-sky-100">Brütten Kesinti Oranı</p>
+            <p className="num text-sm font-bold text-rose-200 mt-1">
               {stats.activeCount > 0 ? `%${stats.deductionPct.toFixed(1).replace('.', ',')}` : '%0,0'}
             </p>
-            <p className="num text-[10px] text-slate-400 mt-0.5">
+            <p className="num text-[10px] text-sky-100 mt-0.5">
               {stats.activeCount > 0 ? `${mask(stats.totalDeductions)} TL kesinti` : 'Kesinti yok'}
             </p>
           </div>
@@ -230,24 +230,24 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
       </section>
 
       {/* 2. 12 Aylık Kazanç Trendi */}
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-[#0077C8]">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#0077C8]/10 text-[#0077C8] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <BarChart3 size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">12 Aylık Kazanç Trendi</h3>
-              <p className="text-[10px] text-slate-400">Ocak–Aralık net maaş ve fazla mesai geliri</p>
+              <h3 className="text-xs font-bold text-white truncate">12 Aylık Kazanç Trendi</h3>
+              <p className="text-[10px] text-sky-100">Ocak–Aralık net maaş ve fazla mesai geliri</p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 text-[10px] text-slate-500 shrink-0">
+          <div className="flex items-center gap-2.5 text-[10px] text-sky-100 shrink-0">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-[#0077C8] inline-block" />
+              <span className="w-2 h-2 rounded-sm bg-white inline-block" />
               Net
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-[#8A1538] inline-block" />
+              <span className="w-2 h-2 rounded-sm bg-amber-300 inline-block" />
               Mesai
             </span>
           </div>
@@ -256,9 +256,9 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
         <div className="relative pt-2 pb-1">
           {/* Background guide lines */}
           <div className="pointer-events-none absolute inset-x-0 top-3 bottom-7 flex flex-col justify-between">
-            <div className="border-t border-dashed border-slate-100" />
-            <div className="border-t border-dashed border-slate-100" />
-            <div className="border-t border-slate-100" />
+            <div className="border-t border-dashed border-white/15" />
+            <div className="border-t border-dashed border-white/15" />
+            <div className="border-t border-white/20" />
           </div>
 
           <div className="relative grid grid-cols-12 gap-0.5">
@@ -275,27 +275,27 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
                   type="button"
                   onClick={() => setSelectedMonth((prev) => (prev === m ? null : m))}
                   className={`flex flex-col items-center rounded-lg py-1 px-0.5 transition active:scale-95 ${
-                    isSelected ? 'bg-[#0077C8]/10 ring-1 ring-[#0077C8]/30' : 'hover:bg-slate-50'
+                    isSelected ? 'bg-white/20 ring-1 ring-white/60' : 'hover:bg-white/10'
                   }`}
                   aria-label={`${MONTH_NAMES[m]} ${year} kazanç trendi`}
                 >
                   <div className="h-28 w-full flex items-end justify-center gap-[2px] px-0.5">
                     <div
                       className={`w-1.5 rounded-t transition-all ${
-                        hasNet ? 'bg-[#0077C8]' : 'bg-slate-200 h-[2px]'
+                        hasNet ? 'bg-white' : 'bg-white/20 h-[2px]'
                       }`}
                       style={hasNet ? { height: `${netH}%` } : undefined}
                     />
                     <div
                       className={`w-1.5 rounded-t transition-all ${
-                        hasOt ? 'bg-[#8A1538]' : 'bg-slate-200 h-[2px]'
+                        hasOt ? 'bg-amber-300' : 'bg-white/20 h-[2px]'
                       }`}
                       style={hasOt ? { height: `${otH}%` } : undefined}
                     />
                   </div>
                   <span
                     className={`mt-1.5 text-[9px] font-medium ${
-                      isSelected ? 'text-[#0077C8] font-bold' : 'text-slate-400'
+                      isSelected ? 'text-white font-bold' : 'text-sky-100'
                     }`}
                   >
                     {SHORT_MONTHS[m]}
@@ -307,28 +307,28 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
         </div>
 
         {selected && selectedMonth !== null ? (
-          <div className="mt-2.5 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+          <div className="mt-2.5 rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-slate-900">
+              <span className="text-xs font-bold text-white">
                 {MONTH_NAMES[selectedMonth]} {year}
               </span>
-              <span className="num text-[10px] font-semibold text-[#8A1538]">
+              <span className="num text-[10px] font-semibold text-amber-200">
                 {fmtHours(selected.overtimeHours)} saat mesai
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="flex items-center justify-between bg-white rounded-lg px-2.5 py-1.5 border border-slate-100">
-                <span className="text-slate-500">Net Maaş</span>
-                <span className="num font-bold text-[#0077C8]">{mask(earnedNet(selected))} TL</span>
+              <div className="flex items-center justify-between bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/20">
+                <span className="text-sky-100">Net Maaş</span>
+                <span className="num font-bold text-white">{mask(earnedNet(selected))} TL</span>
               </div>
-              <div className="flex items-center justify-between bg-white rounded-lg px-2.5 py-1.5 border border-slate-100">
-                <span className="text-slate-500">Fazla Mesai</span>
-                <span className="num font-bold text-[#8A1538]">{mask(selected.overtimeGross)} TL</span>
+              <div className="flex items-center justify-between bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/20">
+                <span className="text-sky-100">Fazla Mesai</span>
+                <span className="num font-bold text-amber-200">{mask(selected.overtimeGross)} TL</span>
               </div>
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-center text-[10px] text-slate-400">
+          <p className="mt-2 text-center text-[10px] text-sky-100">
             {stats.activeCount > 0
               ? 'Aylık net ve mesai tutarlarını görmek için sütunlara dokunun.'
               : 'Bu yıl için henüz kazanç verisi girilmemiş.'}
@@ -337,18 +337,18 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
       </section>
 
       {/* 3. Çalışma & Mesai Dağılımı */}
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-[#8A1538]">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#8A1538]/10 text-[#8A1538] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <Clock size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">Çalışma & Mesai Dağılımı</h3>
-              <p className="text-[10px] text-slate-400">Yıllık toplam ek çalışma saatleri ve brüt getirileri</p>
+              <h3 className="text-xs font-bold text-white truncate">Çalışma & Mesai Dağılımı</h3>
+              <p className="text-[10px] text-sky-100">Yıllık toplam ek çalışma saatleri ve brüt getirileri</p>
             </div>
           </div>
-          <span className="num text-[10px] font-bold text-slate-600 shrink-0">
+          <span className="num text-[10px] font-bold text-white shrink-0">
             {fmtHours(stats.totalExtraHours)} saat
           </span>
         </div>
@@ -356,15 +356,15 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
         <div className="space-y-3">
           <div>
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="font-medium text-slate-700">Hafta İçi Mesai</span>
-              <span className="num text-slate-900 font-semibold">
+              <span className="font-medium text-white">Hafta İçi Mesai</span>
+              <span className="num text-white font-semibold">
                 {fmtHours(stats.weekdayHours)} saat ·{' '}
-                <span className="text-[#0077C8]">{mask(stats.weekdayGross)} TL</span>
+                <span className="text-sky-100">{mask(stats.weekdayGross)} TL</span>
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#0077C8] transition-all"
+                className="h-full rounded-full bg-white transition-all"
                 style={{
                   width: `${stats.weekdayHours > 0 ? Math.max(4, (stats.weekdayHours / maxWorkHours) * 100) : 0}%`,
                 }}
@@ -374,15 +374,15 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
 
           <div>
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="font-medium text-slate-700">Pazar / Tatil Mesaisi</span>
-              <span className="num text-slate-900 font-semibold">
+              <span className="font-medium text-white">Pazar / Tatil Mesaisi</span>
+              <span className="num text-white font-semibold">
                 {fmtHours(stats.holidayHours)} saat ·{' '}
-                <span className="text-[#8A1538]">{mask(stats.holidayGross)} TL</span>
+                <span className="text-amber-200">{mask(stats.holidayGross)} TL</span>
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#8A1538] transition-all"
+                className="h-full rounded-full bg-amber-300 transition-all"
                 style={{
                   width: `${stats.holidayHours > 0 ? Math.max(4, (stats.holidayHours / maxWorkHours) * 100) : 0}%`,
                 }}
@@ -392,15 +392,15 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
 
           <div>
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="font-medium text-slate-700">Gece Vardiyası Farkı</span>
-              <span className="num text-slate-900 font-semibold">
+              <span className="font-medium text-white">Gece Vardiyası Farkı</span>
+              <span className="num text-white font-semibold">
                 {fmtHours(stats.nightHours)} saat ·{' '}
-                <span className="text-slate-700">{mask(stats.nightGross)} TL</span>
+                <span className="text-sky-100">{mask(stats.nightGross)} TL</span>
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-slate-600 transition-all"
+                className="h-full rounded-full bg-sky-300 transition-all"
                 style={{
                   width: `${stats.nightHours > 0 ? Math.max(4, (stats.nightHours / maxWorkHours) * 100) : 0}%`,
                 }}
@@ -409,53 +409,53 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
           </div>
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span className="text-slate-500 font-medium">Toplam Mesai & Gece Kazancı (Brüt)</span>
-          <span className="num font-bold text-[#0077C8]">{mask(stats.totalExtraGross)} TL</span>
+        <div className="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
+          <span className="text-sky-100 font-medium">Toplam Mesai & Gece Kazancı (Brüt)</span>
+          <span className="num font-bold text-white">{mask(stats.totalExtraGross)} TL</span>
         </div>
       </section>
 
       {/* 4. Vergi Dilimi Geçiş Geçmişi */}
       {!isNetSalaryMode && (
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-[#8A1538]">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#8A1538]/10 text-[#8A1538] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <Layers size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">Vergi Dilimi Geçiş Geçmişi</h3>
-              <p className="text-[10px] text-slate-400">Yıl içinde aşılan kümülatif gelir vergisi dilimleri</p>
+              <h3 className="text-xs font-bold text-white truncate">Vergi Dilimi Geçiş Geçmişi</h3>
+              <p className="text-[10px] text-sky-100">Yıl içinde aşılan kümülatif gelir vergisi dilimleri</p>
             </div>
           </div>
           {stats.activeCount > 0 && (
-            <span className="num text-[10px] font-bold text-[#8A1538] shrink-0">
+            <span className="num text-[10px] font-bold text-white shrink-0">
               Son: %{(stats.lastBand.rate * 100).toFixed(0)}
             </span>
           )}
         </div>
 
         {stats.activeCount === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-3">
+          <p className="text-xs text-sky-100 text-center py-3">
             {year} yılı için vergi dilimi geçmişi hesaplanacak veri henüz yok.
           </p>
         ) : (
           <div className="space-y-2">
             {/* Initial bracket row */}
             {stats.firstActive && (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-sky-50/70 border border-[#0077C8]/15 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-[#0077C8] shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-sky-300 shrink-0" />
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-800 truncate">
+                    <p className="font-semibold text-white truncate">
                       {MONTH_NAMES[stats.firstActive.m]} · Başlangıç Dilimi
                     </p>
-                    <p className="num text-[10px] text-slate-500">
+                    <p className="num text-[10px] text-sky-100">
                       Ay sonu matrah: {mask(stats.firstActive.r.carried + stats.firstActive.r.taxBase)} TL
                     </p>
                   </div>
                 </div>
-                <span className="num shrink-0 rounded-lg bg-[#0077C8] text-white px-2 py-0.5 text-[11px] font-bold">
+                <span className="num shrink-0 rounded-lg bg-white text-primary px-2 py-0.5 text-[11px] font-bold">
                   %{stats.startRatePct}
                 </span>
               </div>
@@ -466,29 +466,29 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
               stats.transitions.map((t) => (
                 <div
                   key={t.key}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-rose-50/70 border border-[#8A1538]/20 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <TrendingUp size={13} className="text-[#8A1538] shrink-0" />
+                    <TrendingUp size={13} className="text-rose-200 shrink-0" />
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-900 truncate">
+                      <p className="font-semibold text-white truncate">
                         {t.monthName} · Üst Dilime Geçiş
                       </p>
-                      <p className="num text-[10px] text-slate-500">
+                      <p className="num text-[10px] text-sky-100">
                         Kümülatif: {mask(t.cumulativeAfter)} TL (Sınır: {mask(t.threshold)} TL)
                       </p>
                     </div>
                   </div>
-                  <span className="num shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#8A1538] text-white px-2 py-0.5 text-[11px] font-bold">
+                  <span className="num shrink-0 inline-flex items-center gap-1 rounded-lg bg-white text-claret px-2 py-0.5 text-[11px] font-bold">
                     %{t.fromPct} <ArrowRight size={10} /> %{t.toPct}
                   </span>
                 </div>
               ))
             ) : (
-              <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 text-[11px] text-slate-500">
+              <div className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-[11px] text-sky-100">
                 {year} yılında şu ana kadar üst vergi dilimine geçiş yaşanmadı.
                 {stats.lastBand.nextRate !== null && (
-                  <span className="block num text-slate-600 font-medium mt-0.5">
+                  <span className="block num text-white font-medium mt-0.5">
                     %{(stats.lastBand.nextRate * 100).toFixed(0)} dilimine kalan matrah:{' '}
                     {mask(stats.lastBand.remaining)} TL
                   </span>
