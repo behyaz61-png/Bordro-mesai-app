@@ -116,21 +116,21 @@ export default function PurchasingPowerCard({
 
   return (
     <div className="px-4 pt-5">
-      <section className="bg-card rounded-2xl shadow-sm border-l-4 border-claret overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+      <section className="card-signature rounded-2xl shadow-sm overflow-hidden text-white">
+        <div className="px-4 py-3.5 border-b border-white/20 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-claret-light text-claret flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
               <Scale size={16} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-claret truncate">Alım Gücü ve Vergi Erimesi Analizi</h3>
-              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+              <h3 className="text-xs font-bold text-white truncate">Alım Gücü ve Vergi Erimesi Analizi</h3>
+              <p className="text-[10px] text-sky-100 mt-0.5 truncate">
                 Yıl başı ve güncel net saatlik kazanç karşılaştırması
               </p>
             </div>
           </div>
           {analysis && analysis.compare.bracketRate > analysis.start.bracketRate && (
-            <span className="num shrink-0 rounded-lg bg-claret-light px-2 py-1 text-[10px] font-bold text-claret">
+            <span className="num shrink-0 rounded-lg bg-white/20 px-2 py-1 text-[10px] font-bold text-white">
               %{(analysis.start.bracketRate * 100).toFixed(0)} → %{(analysis.compare.bracketRate * 100).toFixed(0)}
             </span>
           )}
@@ -138,7 +138,7 @@ export default function PurchasingPowerCard({
 
         {!analysis ? (
           <div className="px-4 py-4">
-            <p className="text-[11px] text-slate-400 text-center">
+            <p className="text-[11px] text-sky-100 text-center">
               Saatlik net kazanç kıyaslaması için Ayarlar sekmesinden brüt saat ücretinizi girin.
             </p>
           </div>
@@ -146,72 +146,64 @@ export default function PurchasingPowerCard({
           <div className="px-4 py-4 space-y-3.5">
             {/* 1. Saatlik Net Kazanç Kıyaslaması */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+              <div className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-sky-100">
                     {MONTH_NAMES[analysis.startIdx]} {year}
                   </span>
-                  <span className="num text-[10px] font-semibold text-primary">
+                  <span className="num text-[10px] font-semibold text-white">
                     %{(analysis.start.bracketRate * 100).toFixed(0)}
                   </span>
                 </div>
-                <p className="num text-base font-bold text-slate-900 mt-1">
-                  {mask(analysis.start.hourly)} <span className="text-[11px] font-medium text-slate-500">TL/saat</span>
+                <p className="num text-base font-bold text-white mt-1">
+                  {mask(analysis.start.hourly)} <span className="text-[11px] font-medium text-sky-100">TL/saat</span>
                 </p>
-                <p className="num text-[10px] text-slate-400 mt-0.5">
+                <p className="num text-[10px] text-sky-100 mt-0.5">
                   {analysis.start.workedHours.toFixed(1)} saat çalışma
                 </p>
               </div>
 
-              <div className="rounded-xl bg-primary-light/50 border border-primary/20 px-3 py-2.5">
+              <div className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-primary">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-sky-100">
                     {MONTH_NAMES[analysis.compareIdx]} {year}
                   </span>
-                  <span className="num text-[10px] font-semibold text-claret">
+                  <span className="num text-[10px] font-semibold text-rose-200">
                     %{(analysis.compare.bracketRate * 100).toFixed(0)}
                   </span>
                 </div>
-                <p className="num text-base font-bold text-slate-900 mt-1">
-                  {mask(analysis.compare.hourly)} <span className="text-[11px] font-medium text-slate-500">TL/saat</span>
+                <p className="num text-base font-bold text-white mt-1">
+                  {mask(analysis.compare.hourly)} <span className="text-[11px] font-medium text-sky-100">TL/saat</span>
                 </p>
-                <p className="num text-[10px] text-slate-500 mt-0.5">
+                <p className="num text-[10px] text-sky-100 mt-0.5">
                   {analysis.compare.workedHours.toFixed(1)} saat çalışma
                 </p>
               </div>
             </div>
 
             {/* 2. Vergi Dilimi Erimesi Gösterimi */}
-            <div
-              className={`rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 ${
-                analysis.diffTL < -0.005
-                  ? 'bg-red-50/80 border-red-200'
-                  : analysis.diffTL > 0.005
-                    ? 'bg-emerald-50/80 border-emerald-200'
-                    : 'bg-slate-50 border-slate-200'
-              }`}
-            >
+            <div className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     analysis.diffTL < -0.005
-                      ? 'bg-red-100 text-loss'
+                      ? 'bg-rose-500/30 text-rose-100'
                       : analysis.diffTL > 0.005
-                        ? 'bg-emerald-100 text-gain'
-                        : 'bg-slate-200 text-slate-600'
+                        ? 'bg-emerald-500/30 text-emerald-100'
+                        : 'bg-white/20 text-white'
                   }`}
                 >
                   {analysis.diffTL < -0.005 ? <TrendingDown size={16} /> : <TrendingUp size={16} />}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-slate-800">
+                  <p className="text-[11px] font-semibold text-white">
                     {analysis.diffTL < -0.005
                       ? 'Saatlik Net Kazanç Erimesi'
                       : analysis.diffTL > 0.005
                         ? 'Saatlik Net Kazanç Değişimi'
                         : 'Saatlik Net Kazanç Sabit'}
                   </p>
-                  <p className="text-[10px] text-slate-500 mt-0.5">
+                  <p className="text-[10px] text-sky-100 mt-0.5">
                     {MONTH_NAMES[analysis.startIdx]} ayına kıyasla fark
                   </p>
                 </div>
@@ -220,10 +212,10 @@ export default function PurchasingPowerCard({
                 <p
                   className={`num text-sm font-bold ${
                     analysis.diffTL < -0.005
-                      ? 'text-loss'
+                      ? 'text-rose-200'
                       : analysis.diffTL > 0.005
-                        ? 'text-gain'
-                        : 'text-slate-700'
+                        ? 'text-emerald-200'
+                        : 'text-white'
                   }`}
                 >
                   {fmtSignedTL(analysis.diffTL)} <span className="text-[10px] font-semibold">TL/saat</span>
@@ -231,10 +223,10 @@ export default function PurchasingPowerCard({
                 <span
                   className={`num inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold mt-0.5 ${
                     analysis.diffTL < -0.005
-                      ? 'bg-red-100 text-loss'
+                      ? 'bg-rose-500/30 text-rose-100'
                       : analysis.diffTL > 0.005
-                        ? 'bg-emerald-100 text-gain'
-                        : 'bg-slate-200 text-slate-600'
+                        ? 'bg-emerald-500/30 text-emerald-100'
+                        : 'bg-white/20 text-white'
                   }`}
                 >
                   {fmtSignedPct(analysis.diffPct)}
@@ -243,10 +235,10 @@ export default function PurchasingPowerCard({
             </div>
 
             {/* 3. İsteğe Bağlı Enflasyon Karşılaştırması */}
-            <div className="border-t border-slate-100 pt-3 space-y-2.5">
+            <div className="border-t border-white/20 pt-3 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
-                <label className="text-xs font-medium text-slate-600 flex items-center gap-1.5">
-                  <Percent size={12} className="text-primary shrink-0" />
+                <label className="text-xs font-medium text-sky-100 flex items-center gap-1.5">
+                  <Percent size={12} className="text-white shrink-0" />
                   <span>Yıllık Beklenen Enflasyon (İsteğe Bağlı)</span>
                 </label>
                 <div className="relative w-24 shrink-0">
@@ -256,22 +248,16 @@ export default function PurchasingPowerCard({
                     value={inflationVal}
                     onChangeNumber={(n) => onUpdateSettings({ expectedInflationPct: n > 0 ? n : undefined })}
                     placeholder="0"
-                    className="num w-full border border-slate-200 rounded-xl pl-2.5 pr-6 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="num w-full bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl pl-2.5 pr-6 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">%</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-white/80">%</span>
                 </div>
               </div>
 
               {inflationStats && (
-                <div
-                  className={`rounded-xl px-3 py-2.5 border ${
-                    inflationStats.isRealGain
-                      ? 'bg-emerald-50 border-emerald-200'
-                      : 'bg-amber-50 border-amber-200'
-                  }`}
-                >
+                <div className="rounded-xl px-3 py-2.5 border border-white/20 bg-white/10">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-slate-800">
+                    <span className="text-[11px] font-semibold text-white">
                       Reel Alım Gücü Durumu
                     </span>
                     <span
@@ -285,22 +271,22 @@ export default function PurchasingPowerCard({
                   <div className="flex items-baseline justify-between gap-2 mt-1.5">
                     <p
                       className={`num text-base font-bold ${
-                        inflationStats.isRealGain ? 'text-gain' : 'text-loss'
+                        inflationStats.isRealGain ? 'text-emerald-200' : 'text-rose-200'
                       }`}
                     >
                       {fmtSignedPct(inflationStats.realPct)}
                     </p>
                     <p
                       className={`num text-xs font-semibold ${
-                        inflationStats.isRealGain ? 'text-gain' : 'text-loss'
+                        inflationStats.isRealGain ? 'text-emerald-200' : 'text-rose-200'
                       }`}
                     >
                       {fmtSignedTL(inflationStats.realDiffTL)} TL/saat
                     </p>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-[10px] text-sky-100 mt-1">
                     %{inflationVal.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} enflasyona karşı başa baş net ücret:{' '}
-                    <strong className="num text-slate-700">{mask(inflationStats.requiredHourly)} TL/saat</strong>
+                    <strong className="num text-white">{mask(inflationStats.requiredHourly)} TL/saat</strong>
                   </p>
                 </div>
               )}
