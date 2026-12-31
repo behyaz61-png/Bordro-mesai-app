@@ -263,16 +263,16 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
   };
 
   return (
-    <section className="bg-card rounded-2xl shadow-sm border-l-4 border-claret overflow-hidden">
-      <div className="px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-claret-light text-claret flex items-center justify-center shrink-0">
+    <section className="card-signature text-white rounded-2xl shadow-md overflow-hidden">
+      <div className="px-4 py-3.5 border-b border-white/20 flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
           <FileSpreadsheet size={16} />
         </div>
         <div>
-          <h3 className="text-xs font-bold text-claret">
+          <h3 className="text-xs font-bold text-white">
             Toplu Sözleşme (TİS) Zam & Fark Hesaplayıcı
           </h3>
-          <p className="text-[10px] text-slate-400 mt-0.5">
+          <p className="text-[10px] text-sky-100 mt-0.5">
             Yıllar arası kesintisiz seçim, karma zam ve imza ayı vergilendirmesi
           </p>
         </div>
@@ -282,7 +282,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         {/* Continuous cross-year range */}
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="text-[11px] font-medium text-slate-600 block mb-1">
+            <label className="text-[11px] font-medium text-sky-100 block mb-1">
               Başlangıç Ayı
             </label>
             <select
@@ -297,17 +297,17 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                   }
                 }
               }}
-              className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+              className="w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
             >
               {monthOptions.map((opt) => (
-                <option key={opt.key} value={opt.key}>
+                <option key={opt.key} value={opt.key} className="bg-slate-900 text-white">
                   {opt.label}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="text-[11px] font-medium text-slate-600 block mb-1">
+            <label className="text-[11px] font-medium text-sky-100 block mb-1">
               Bitiş Ayı
             </label>
             <select
@@ -319,10 +319,10 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                   setPaymentKey(nextMonthKey(nextEnd));
                 }
               }}
-              className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+              className="w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
             >
               {monthOptions.map((opt) => (
-                <option key={opt.key} value={opt.key} disabled={opt.key < startKey}>
+                <option key={opt.key} value={opt.key} disabled={opt.key < startKey} className="bg-slate-900 text-white">
                   {opt.label}
                 </option>
               ))}
@@ -331,30 +331,30 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         </div>
 
         {/* Payment (İmza / Tahakkuk) month */}
-        <div className="rounded-xl bg-primary-light/50 border border-primary/20 p-2.5 space-y-1.5">
-          <label className="text-[11px] font-semibold text-primary flex items-center gap-1.5">
+        <div className="rounded-xl bg-white/10 border border-white/20 p-2.5 space-y-1.5">
+          <label className="text-[11px] font-semibold text-white flex items-center gap-1.5">
             <CalendarCheck2 size={13} /> Farkın Ödeneceği (İmza) Ay
           </label>
           <select
             value={paymentKey}
             onChange={(e) => setPaymentKey(e.target.value)}
-            className="w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            className="w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
           >
             {monthOptions.map((opt) => (
-              <option key={opt.key} value={opt.key} disabled={opt.key < startKey}>
+              <option key={opt.key} value={opt.key} disabled={opt.key < startKey} className="bg-slate-900 text-white">
                 {opt.label}
               </option>
             ))}
           </select>
-          <p className="text-[10px] text-slate-500 leading-snug">
-            Seçili dönem farklarının gelir vergisi matrahı <strong>{paymentLabel}</strong> kümülatif matrahının üzerine eklenir{payParsed.month === 0 ? ' (Ocak ayında yıllık matrah sıfırlandığı için %15 diliminden başlar).' : '.'}
+          <p className="text-[10px] text-sky-100 leading-snug">
+            Seçili dönem farklarının gelir vergisi matrahı <strong className="text-white">{paymentLabel}</strong> kümülatif matrahının üzerine eklenir{payParsed.month === 0 ? ' (Ocak ayında yıllık matrah sıfırlandığı için %15 diliminden başlar).' : '.'}
           </p>
         </div>
 
         {/* Karma Zam inputs */}
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+            <label className="text-[10px] font-medium text-sky-100 block mb-1">
               Baz Saatlik (TL)
             </label>
             <input
@@ -368,11 +368,11 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 if (baseRateStr.trim() !== '' && parseNum(baseRateStr) === 0) setBaseRateStr('');
               }}
               placeholder="0"
-              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+              className="num w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
             />
           </div>
           <div>
-            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+            <label className="text-[10px] font-medium text-sky-100 block mb-1">
               Seyyanen (+TL)
             </label>
             <input
@@ -386,11 +386,11 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 if (flatStr.trim() !== '' && parseNum(flatStr) === 0) setFlatStr('');
               }}
               placeholder="0"
-              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+              className="num w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
             />
           </div>
           <div>
-            <label className="text-[10px] font-medium text-slate-600 block mb-1">
+            <label className="text-[10px] font-medium text-sky-100 block mb-1">
               Yüzdelik (+%)
             </label>
             <input
@@ -404,14 +404,14 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 if (pctStr.trim() !== '' && parseNum(pctStr) === 0) setPctStr('');
               }}
               placeholder="0"
-              className="num w-full border border-slate-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+              className="num w-full border border-white/25 rounded-xl px-2.5 py-2 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50"
             />
           </div>
         </div>
 
         {/* Operation order */}
         <div>
-          <label className="text-[11px] font-medium text-slate-600 flex items-center gap-1 mb-1.5">
+          <label className="text-[11px] font-medium text-sky-100 flex items-center gap-1 mb-1.5">
             <ArrowRightLeft size={11} /> Karma Zam İşlem Sırası
           </label>
           <div className="grid grid-cols-2 gap-1.5">
@@ -420,8 +420,8 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               onClick={() => setOrder('flat_then_pct')}
               className={`rounded-xl border px-2.5 py-2 text-[11px] leading-tight font-medium transition active:scale-95 ${
                 order === 'flat_then_pct'
-                  ? 'bg-claret text-white border-claret'
-                  : 'bg-white border-slate-200 text-slate-600'
+                  ? 'bg-white text-primary border-white font-semibold shadow-sm'
+                  : 'bg-white/15 border-white/25 text-white/90 hover:bg-white/20'
               }`}
             >
               Önce Seyyanen TL + Sonra % Zam
@@ -431,8 +431,8 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               onClick={() => setOrder('pct_then_flat')}
               className={`rounded-xl border px-2.5 py-2 text-[11px] leading-tight font-medium transition active:scale-95 ${
                 order === 'pct_then_flat'
-                  ? 'bg-claret text-white border-claret'
-                  : 'bg-white border-slate-200 text-slate-600'
+                  ? 'bg-white text-primary border-white font-semibold shadow-sm'
+                  : 'bg-white/15 border-white/25 text-white/90 hover:bg-white/20'
               }`}
             >
               Önce % Zam + Sonra Seyyanen TL
@@ -441,36 +441,36 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         </div>
 
         {/* New rate preview */}
-        <div className="rounded-xl bg-primary-light/60 border border-primary/20 px-3 py-2.5 flex items-center justify-between gap-2">
+        <div className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 flex items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] uppercase tracking-wide text-primary font-semibold">
+            <p className="text-[10px] uppercase tracking-wide text-sky-100 font-semibold">
               Yeni Saatlik Brüt Ücret
             </p>
-            <p className="num text-base font-bold text-slate-900 mt-0.5">
+            <p className="num text-base font-bold text-white mt-0.5">
               {mask(diff.newHourlyRate)} TL/saat
             </p>
           </div>
           <div className="text-right text-[11px]">
-            <p className="num font-bold text-gain">
+            <p className="num font-bold text-emerald-200">
               +{mask(Math.max(0, rateDelta))} TL
             </p>
-            <p className="num text-[10px] text-slate-500">
+            <p className="num text-[10px] text-sky-100">
               Efektif: %{effectiveRaisePct.toFixed(1)}
             </p>
           </div>
         </div>
 
         {/* Social aid updates */}
-        <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-2.5">
+        <div className="rounded-xl bg-white/10 border border-white/20 p-3 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-slate-700">
+            <span className="text-[11px] font-semibold text-white">
               Sosyal Yardım Artışları (Opsiyonel)
             </span>
             {pctIncrease > 0 && (
               <button
                 type="button"
                 onClick={applyPctToSocialAids}
-                className="flex items-center gap-1 rounded-lg bg-primary-light px-2 py-1 text-[10px] font-semibold text-primary active:scale-95 transition"
+                className="flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-semibold text-primary active:scale-95 transition"
               >
                 <Sparkles size={11} /> %{pctIncrease} Uygula
               </button>
@@ -478,7 +478,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-[10px] text-slate-500 block mb-1">
+              <label className="text-[10px] text-sky-100 block mb-1">
                 Yakacak ({startSocial.fuelAssistKind === 'net' ? 'Net' : 'Brüt'})
               </label>
               <input
@@ -489,11 +489,11 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 value={newFuelStr}
                 onChange={(e) => setNewFuelStr(e.target.value)}
                 placeholder={autoFuelPlaceholder}
-                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="num w-full border border-white/25 rounded-lg px-2 py-1.5 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-500 block mb-1">
+              <label className="text-[10px] text-sky-100 block mb-1">
                 Çocuk / Kişi{startSocial.childAssistKind === 'net' ? ' (Net)' : ''}
               </label>
               <input
@@ -504,11 +504,11 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                 value={newChildStr}
                 onChange={(e) => setNewChildStr(e.target.value)}
                 placeholder={autoChildPlaceholder}
-                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="num w-full border border-white/25 rounded-lg px-2 py-1.5 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-500 block mb-1">
+              <label className="text-[10px] text-sky-100 block mb-1">
                 Yan Hak (+%)
               </label>
               <input
@@ -522,22 +522,22 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
                   if (benefitsPctStr.trim() !== '' && parseNum(benefitsPctStr) === 0) setBenefitsPctStr('');
                 }}
                 placeholder="0"
-                className="num w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="num w-full border border-white/25 rounded-lg px-2 py-1.5 text-xs bg-white/15 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
           </div>
           {benefitsSummary.monthlyAvgBase > 0 ? (
             (benefitsPctIncrease > 0 || diff.socialGrossDiff !== 0) && (
-              <p className="text-[10px] text-slate-500 leading-snug">
+              <p className="text-[10px] text-sky-100 leading-snug">
                 Mevcut sosyal yardımlar:{' '}
-                <span className="num font-semibold text-slate-700">
+                <span className="num font-semibold text-white">
                   {mask(benefitsSummary.monthlyAvgBase)} TL/ay
                 </span>
                 {diff.socialGrossDiff !== 0 && (
                   <>
                     {' '}
                     → {benefitsSummary.monthCount} aylık fark:{' '}
-                    <span className={`num font-semibold ${diff.socialGrossDiff >= 0 ? 'text-gain' : 'text-loss'}`}>
+                    <span className={`num font-semibold ${diff.socialGrossDiff >= 0 ? 'text-emerald-200' : 'text-rose-200'}`}>
                       {diff.socialGrossDiff >= 0 ? '+' : '−'}
                       {mask(Math.abs(diff.socialGrossDiff))} TL
                     </span>
@@ -548,7 +548,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
           ) : (
             !benefitsSummary.hasConfiguredAnyAid &&
             benefitsPctIncrease > 0 && (
-              <p className="text-[10px] text-slate-500 leading-snug">
+              <p className="text-[10px] text-sky-100 leading-snug">
                 Ayarlar → Yan Haklar ve Yardımlar bölümünde tanımlı sosyal yardım bulunmuyor.
               </p>
             )
@@ -556,55 +556,55 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         </div>
 
         {/* Retroactive difference breakdown */}
-        <div className="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs">
+        <div className="bg-white/10 border border-white/20 rounded-xl p-3 space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">Normal Çalışma Farkı</span>
-            <span className="num font-medium text-slate-800">+{mask(diff.normalGrossDiff)} TL</span>
+            <span className="text-sky-100">Normal Çalışma Farkı</span>
+            <span className="num font-medium text-white">+{mask(diff.normalGrossDiff)} TL</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">İkramiye Farkı</span>
-            <span className="num font-medium text-slate-800">+{mask(diff.bonusGrossDiff)} TL</span>
+            <span className="text-sky-100">İkramiye Farkı</span>
+            <span className="num font-medium text-white">+{mask(diff.bonusGrossDiff)} TL</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">Fazla Mesai Farkı</span>
-            <span className="num font-medium text-slate-800">+{mask(diff.overtimeGrossDiff)} TL</span>
+            <span className="text-sky-100">Fazla Mesai Farkı</span>
+            <span className="num font-medium text-white">+{mask(diff.overtimeGrossDiff)} TL</span>
           </div>
           {diff.nightGrossDiff !== 0 && (
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Gece Vardiyası Farkı</span>
-              <span className="num font-medium text-slate-800">+{mask(diff.nightGrossDiff)} TL</span>
+              <span className="text-sky-100">Gece Vardiyası Farkı</span>
+              <span className="num font-medium text-white">+{mask(diff.nightGrossDiff)} TL</span>
             </div>
           )}
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">Sosyal Yardım Farkı</span>
-            <span className="num font-medium text-slate-800">
+            <span className="text-sky-100">Sosyal Yardım Farkı</span>
+            <span className="num font-medium text-white">
               {diff.socialGrossDiff >= 0 ? '+' : '−'}
               {mask(Math.abs(diff.socialGrossDiff))} TL
             </span>
           </div>
-          <div className="flex items-center justify-between border-t border-slate-200/80 pt-1.5 mt-1">
-            <span className="font-semibold text-slate-800">Toplam Brüt TİS Farkı</span>
-            <span className="num font-bold text-primary">+{mask(diff.totalGrossDiff)} TL</span>
+          <div className="flex items-center justify-between border-t border-white/20 pt-1.5 mt-1">
+            <span className="font-semibold text-white">Toplam Brüt TİS Farkı</span>
+            <span className="num font-bold text-white">+{mask(diff.totalGrossDiff)} TL</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">SGK & İşsizlik + Sendika</span>
-            <span className="num font-medium text-loss">
+            <span className="text-sky-100">SGK & İşsizlik + Sendika</span>
+            <span className="num font-medium text-rose-200">
               −{mask(diff.totalSgkAndUnempDiff + diff.totalUnionDiff)} TL
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">
+            <span className="text-sky-100">
               Gelir Vergisi ({paymentLabel} · {diff.paymentBracketLabel})
             </span>
-            <span className="num font-medium text-loss">−{mask(diff.diffIncomeTax)} TL</span>
+            <span className="num font-medium text-rose-200">−{mask(diff.diffIncomeTax)} TL</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-slate-600">Damga Vergisi (%{formatStampRatePct(s)})</span>
-            <span className="num font-medium text-loss">−{mask(diff.diffStampTax)} TL</span>
+            <span className="text-sky-100">Damga Vergisi (%{formatStampRatePct(s)})</span>
+            <span className="num font-medium text-rose-200">−{mask(diff.diffStampTax)} TL</span>
           </div>
-          <div className="rounded-lg bg-white border border-slate-200/70 px-2.5 py-2 mt-1 text-[10px] text-slate-500 flex items-center justify-between gap-2">
+          <div className="rounded-lg bg-white/10 border border-white/20 px-2.5 py-2 mt-1 text-[10px] text-sky-100 flex items-center justify-between gap-2">
             <span>{paymentLabel} Kümülatif Matrah:</span>
-            <span className="num font-semibold text-slate-700">
+            <span className="num font-semibold text-white">
               {mask(diff.paymentCumulativeBefore)} → {mask(diff.paymentCumulativeAfter)} TL
             </span>
           </div>
@@ -612,10 +612,10 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
 
         {/* Monthly breakdown */}
         {diff.months.length > 0 && (
-          <div className="rounded-xl border border-slate-100 overflow-hidden">
+          <div className="rounded-xl border border-white/20 overflow-hidden bg-white/10">
             <table className="w-full text-[11px]">
               <thead>
-                <tr className="bg-slate-50 text-slate-500">
+                <tr className="bg-white/10 text-sky-100">
                   <th className="text-left font-medium px-3 py-1.5">Dönem</th>
                   <th className="text-right font-medium px-3 py-1.5">Brüt Fark</th>
                   <th className="text-right font-medium px-3 py-1.5">Net Fark</th>
@@ -623,14 +623,14 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               </thead>
               <tbody>
                 {diff.months.map((m) => (
-                  <tr key={m.key} className="border-t border-slate-100">
-                    <td className="px-3 py-1.5 font-medium text-slate-700">
+                  <tr key={m.key} className="border-t border-white/20">
+                    <td className="px-3 py-1.5 font-medium text-white">
                       {MONTH_NAMES[m.month]} {m.year}
                     </td>
-                    <td className="num px-3 py-1.5 text-right text-slate-600">
+                    <td className="num px-3 py-1.5 text-right text-sky-100">
                       +{mask(m.grossDiff)} TL
                     </td>
-                    <td className="num px-3 py-1.5 text-right font-semibold text-gain">
+                    <td className="num px-3 py-1.5 text-right font-semibold text-emerald-200">
                       +{mask(m.netDiff)} TL
                     </td>
                   </tr>
@@ -642,8 +642,8 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
 
         {/* Saved TİS diffs */}
         {appliedTisEntries.length > 0 && (
-          <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5 space-y-1.5">
-            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
+          <div className="rounded-xl bg-white/10 border border-white/20 p-2.5 space-y-1.5">
+            <p className="text-[10px] font-semibold text-sky-100 uppercase tracking-wide">
               Bordroya İşlenen TİS Farkları
             </p>
             {appliedTisEntries.map(([k, item]) => {
@@ -651,22 +651,22 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
               return (
                 <div
                   key={k}
-                  className="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 text-[11px] border border-slate-100"
+                  className="flex items-center justify-between gap-2 bg-white/15 rounded-lg px-2.5 py-1.5 text-[11px] border border-white/20"
                 >
                   <div className="min-w-0">
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-white">
                       {MONTH_NAMES[p.month]} {p.year}
                     </span>{' '}
-                    <span className="text-slate-400">({item.label})</span>
+                    <span className="text-sky-100">({item.label})</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="num font-semibold text-primary">
+                    <span className="num font-semibold text-emerald-200">
                       +{mask(item.grossDiff)} TL
                     </span>
                     <button
                       type="button"
                       onClick={() => removeAppliedTisDiff(k)}
-                      className="text-loss/70 hover:text-loss p-0.5"
+                      className="text-rose-200 hover:text-white p-0.5"
                       aria-label={`${k} TİS farkını kaldır`}
                     >
                       <Trash2 size={13} />
@@ -680,17 +680,17 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
       </div>
 
       {/* Summary Banner */}
-      <div className="bg-claret text-white px-4 py-4">
+      <div className="bg-black/20 border-t border-white/20 text-white px-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-claret-light font-medium">
+            <p className="text-[11px] uppercase tracking-wide text-sky-100 font-medium">
               Alınacak Toplam Net TİS Farkı ({paymentLabel})
             </p>
-            <p className="num text-2xl font-bold mt-0.5">
+            <p className="num text-2xl font-bold mt-0.5 text-white">
               +{mask(diff.totalNetDiff)} TL
             </p>
           </div>
-          <div className="text-right text-[11px] space-y-0.5 text-claret-light shrink-0">
+          <div className="text-right text-[11px] space-y-0.5 text-sky-100 shrink-0">
             <p className="num">Brüt Fark: +{mask(diff.totalGrossDiff)} TL</p>
             <p className="num">{diff.months.length} Aylık Fark</p>
           </div>
@@ -707,7 +707,7 @@ export default function TisCalculatorCard({ year, data, setData, privacyOn }: Pr
         </button>
 
         {appliedMsg && (
-          <p className="mt-2.5 text-[11px] text-emerald-100 bg-white/10 rounded-lg px-2.5 py-1.5 leading-snug animate-fade-in">
+          <p className="mt-2.5 text-[11px] text-emerald-100 bg-white/15 rounded-lg px-2.5 py-1.5 leading-snug animate-fade-in">
             {appliedMsg}
           </p>
         )}
