@@ -46,24 +46,24 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
   };
 
   return (
-    <section className="bg-card rounded-2xl shadow-sm border-l-4 border-claret overflow-hidden mt-3">
+    <section className="card-signature rounded-2xl shadow-sm overflow-hidden mt-3 text-white">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-slate-50/70 transition"
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-white/10 transition"
         aria-expanded={open}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-claret-light text-claret flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Receipt size={16} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-claret">Kişisel Sabit Giderler</p>
-            <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+            <p className="text-xs font-bold text-white">Kişisel Sabit Giderler</p>
+            <p className="text-[10px] text-sky-100 mt-0.5 truncate">
               {expenses.length > 0 ? (
                 <>
                   {expenses.length} kalem · Toplam:{' '}
-                  <span className="num font-semibold text-loss">−{mask(totalExpenses)} TL</span>
+                  <span className="num font-semibold text-rose-200">−{mask(totalExpenses)} TL</span>
                 </>
               ) : (
                 'Kredi, kira, BES, fatura gibi ödemelerinizi ekleyin'
@@ -73,12 +73,12 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
         </div>
         <ChevronDown
           size={18}
-          className={`text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`text-white/80 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-3 space-y-3 border-t border-slate-100">
+        <div className="px-4 pb-4 pt-3 space-y-3 border-t border-white/20">
           <div className="flex gap-2">
             <input
               type="text"
@@ -86,7 +86,7 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
               onChange={(e) => setName(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Adı (ör. Kira, Kredi, BES)"
-              className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              className="flex-1 min-w-0 bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
             />
             <div className="relative w-28 shrink-0">
               <input
@@ -101,14 +101,14 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="0"
-                className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                className="num w-full bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
               />
-              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-white/80">TL</span>
             </div>
             <button
               type="button"
               onClick={addExpense}
-              className="p-2.5 rounded-xl bg-claret-light text-claret active:scale-95 transition shrink-0"
+              className="p-2.5 rounded-xl bg-white text-claret active:scale-95 transition shrink-0 shadow-sm"
               aria-label="Sabit gider ekle"
             >
               <Plus size={18} />
@@ -120,15 +120,15 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
               {expenses.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs"
+                  className="flex items-center justify-between bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs"
                 >
-                  <span className="font-medium text-slate-700 truncate pr-2">{item.name}</span>
+                  <span className="font-medium text-white truncate pr-2">{item.name}</span>
                   <span className="flex items-center gap-2.5 shrink-0">
-                    <span className="num font-semibold text-loss">−{mask(item.amount)} TL</span>
+                    <span className="num font-semibold text-rose-200">−{mask(item.amount)} TL</span>
                     <button
                       type="button"
                       onClick={() => removeExpense(item.id)}
-                      className="text-loss/70 hover:text-loss p-0.5 transition"
+                      className="text-rose-200 hover:text-white p-0.5 transition"
                       aria-label={`${item.name} giderini sil`}
                     >
                       <Trash2 size={14} />
@@ -138,19 +138,19 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
               ))}
             </ul>
           ) : (
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-[11px] text-sky-100 leading-relaxed">
               Eklediğiniz sabit giderler kaydedilir ve her ay net maaşınızdan düşülerek cebinizde kalan serbest tutar hesaplanır.
             </p>
           )}
 
-          <div className="border-t border-slate-100 pt-2.5 space-y-1.5 text-xs">
+          <div className="border-t border-white/20 pt-2.5 space-y-1.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Ele Geçecek Net Tutar</span>
-              <span className="num font-semibold text-slate-800">{mask(netSalary)} TL</span>
+              <span className="text-sky-100">Ele Geçecek Net Tutar</span>
+              <span className="num font-semibold text-white">{mask(netSalary)} TL</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Kişisel Sabit Giderler</span>
-              <span className="num font-semibold text-loss">
+              <span className="text-sky-100">Kişisel Sabit Giderler</span>
+              <span className="num font-semibold text-rose-200">
                 {totalExpenses > 0 ? `−${mask(totalExpenses)} TL` : `${mask(0)} TL`}
               </span>
             </div>
@@ -159,13 +159,13 @@ export default function FixedExpensesCard({ expenses, onChange, netSalary, priva
       )}
 
       {(open || expenses.length > 0) && (
-        <div className="bg-primary text-white px-4 py-3.5">
+        <div className="bg-black/20 border-t border-white/20 text-white px-4 py-3.5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[11px] uppercase tracking-wide text-sky-100 font-medium">
                 Cebinizde Kalan Serbest Para
               </p>
-              <p className={`num text-xl font-bold mt-0.5 ${!privacyOn && freeCash < 0 ? 'text-red-200' : 'text-white'}`}>
+              <p className={`num text-xl font-bold mt-0.5 ${!privacyOn && freeCash < 0 ? 'text-rose-200' : 'text-white'}`}>
                 {mask(freeCash)} TL
               </p>
             </div>
