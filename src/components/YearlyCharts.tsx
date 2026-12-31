@@ -62,15 +62,15 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
   const sgkEnd = netPct + sgkPct;
   const taxEnd = sgkEnd + taxPct;
   const gradient = hasAnyData
-    ? `conic-gradient(#0077C8 0 ${netPct}%, #64748B ${netPct}% ${sgkEnd}%, #8A1538 ${sgkEnd}% ${taxEnd}%, #CBD5E1 ${taxEnd}% 100%)`
-    : 'conic-gradient(#E2E8F0 0 100%)';
+    ? `conic-gradient(#FFFFFF 0 ${netPct}%, #7DD3FC ${netPct}% ${sgkEnd}%, #FDA4AF ${sgkEnd}% ${taxEnd}%, #FCD34D ${taxEnd}% 100%)`
+    : 'conic-gradient(rgba(255,255,255,0.25) 0 100%)';
 
   const distItems = [
-    { label: 'Ele Geçen Net Maaş', value: totalNet, pct: netPct, color: '#0077C8' },
-    { label: 'SGK ve İşsizlik', value: totalSgk, pct: sgkPct, color: '#64748B' },
-    { label: 'Gelir ve Damga Vergisi', value: totalTax, pct: taxPct, color: '#8A1538' },
+    { label: 'Ele Geçen Net Maaş', value: totalNet, pct: netPct, color: '#FFFFFF' },
+    { label: 'SGK ve İşsizlik', value: totalSgk, pct: sgkPct, color: '#7DD3FC' },
+    { label: 'Gelir ve Damga Vergisi', value: totalTax, pct: taxPct, color: '#FDA4AF' },
     ...(totalOther > 0.5
-      ? [{ label: 'Sendika ve Diğer Kesintiler', value: totalOther, pct: otherPct, color: '#CBD5E1' }]
+      ? [{ label: 'Sendika ve Diğer Kesintiler', value: totalOther, pct: otherPct, color: '#FCD34D' }]
       : []),
   ];
 
@@ -78,24 +78,24 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
     <div className="px-4 pt-4 space-y-3">
       {/* 1. Aylık Net Kazanç ve Fazla Mesai Grafiği */}
       {showBarChart && (
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-primary">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-primary-light text-primary flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <BarChart3 size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">Aylık Net Kazanç ve Fazla Mesai</h3>
-              <p className="text-[10px] text-slate-400">Karşılaştırma için ay sütununa dokunun</p>
+              <h3 className="text-xs font-bold text-white truncate">Aylık Net Kazanç ve Fazla Mesai</h3>
+              <p className="text-[10px] text-sky-100">Karşılaştırma için ay sütununa dokunun</p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 text-[10px] text-slate-500 shrink-0">
+          <div className="flex items-center gap-2.5 text-[10px] text-sky-100 shrink-0">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-primary inline-block" />
+              <span className="w-2 h-2 rounded-sm bg-white inline-block" />
               Net
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-accent inline-block" />
+              <span className="w-2 h-2 rounded-sm bg-amber-300 inline-block" />
               Mesai
             </span>
           </div>
@@ -114,27 +114,27 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
                 type="button"
                 onClick={() => setSelectedMonth((prev) => (prev === m ? null : m))}
                 className={`flex flex-col items-center rounded-lg py-1 px-0.5 transition active:scale-95 ${
-                  isSelected ? 'bg-primary-light/80 ring-1 ring-primary/30' : 'hover:bg-slate-50'
+                  isSelected ? 'bg-white/20 ring-1 ring-white/60' : 'hover:bg-white/10'
                 }`}
                 aria-label={`${MONTH_NAMES[m]} ${year} detayı`}
               >
                 <div className="h-24 w-full flex items-end justify-center gap-[2px] px-0.5">
                   <div
                     className={`w-1.5 rounded-t transition-all ${
-                      earnedNet > 0 ? 'bg-primary' : 'bg-slate-100 h-1'
+                      earnedNet > 0 ? 'bg-white' : 'bg-white/20 h-1'
                     }`}
                     style={earnedNet > 0 ? { height: `${netHeight}%` } : undefined}
                   />
                   <div
                     className={`w-1.5 rounded-t transition-all ${
-                      r.overtimeGross > 0 ? 'bg-accent' : 'bg-slate-100 h-1'
+                      r.overtimeGross > 0 ? 'bg-amber-300' : 'bg-white/20 h-1'
                     }`}
                     style={r.overtimeGross > 0 ? { height: `${otHeight}%` } : undefined}
                   />
                 </div>
                 <span
                   className={`mt-1.5 text-[9px] font-medium ${
-                    isSelected ? 'text-primary font-bold' : 'text-slate-400'
+                    isSelected ? 'text-white font-bold' : 'text-sky-100'
                   }`}
                 >
                   {SHORT_MONTHS[m]}
@@ -146,28 +146,28 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
 
         {/* Selected month tooltip/detail panel */}
         {selected && selectedMonth !== null ? (
-          <div className="mt-2.5 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+          <div className="mt-2.5 rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-slate-900">
+              <span className="text-xs font-bold text-white">
                 {MONTH_NAMES[selectedMonth]} {year}
               </span>
-              <span className="num text-[10px] font-semibold text-primary">
+              <span className="num text-[10px] font-semibold text-amber-200">
                 {selected.overtimeHours.toFixed(1)} saat fazla mesai
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="flex items-center justify-between bg-white rounded-lg px-2.5 py-1.5 border border-slate-100">
-                <span className="text-slate-500">Net Maaş</span>
-                <span className="num font-bold text-primary">{mask(selected.netSalary + selected.netDeductions)} TL</span>
+              <div className="flex items-center justify-between bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/20">
+                <span className="text-sky-100">Net Maaş</span>
+                <span className="num font-bold text-white">{mask(selected.netSalary + selected.netDeductions)} TL</span>
               </div>
-              <div className="flex items-center justify-between bg-white rounded-lg px-2.5 py-1.5 border border-slate-100">
-                <span className="text-slate-500">Fazla Mesai</span>
-                <span className="num font-bold text-amber-600">{mask(selected.overtimeGross)} TL</span>
+              <div className="flex items-center justify-between bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/20">
+                <span className="text-sky-100">Fazla Mesai</span>
+                <span className="num font-bold text-amber-200">{mask(selected.overtimeGross)} TL</span>
               </div>
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-center text-[10px] text-slate-400">
+          <p className="mt-2 text-center text-[10px] text-sky-100">
             {hasAnyData
               ? 'Tutarları görmek için yukarıdaki ay sütunlarından birine dokunun.'
               : 'Bu yıl için grafik verisi henüz oluşmadı.'}
@@ -177,28 +177,28 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
       )}
 
       {/* 2. Yıllık Kesinti ve Net Kazanç Dağılımı */}
-      <section className="bg-card rounded-2xl shadow-sm p-4 border-l-4 border-claret">
+      <section className="card-signature rounded-2xl shadow-sm p-4 text-white">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-claret-light text-claret flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
               <PieChart size={15} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs font-bold text-slate-900 truncate">Yıllık Kesinti ve Net Kazanç Dağılımı</h3>
-              <p className="text-[10px] text-slate-400">Toplam brüt kazanç üzerinden oran ve tutar</p>
+              <h3 className="text-xs font-bold text-white truncate">Yıllık Kesinti ve Net Kazanç Dağılımı</h3>
+              <p className="text-[10px] text-sky-100">Toplam brüt kazanç üzerinden oran ve tutar</p>
             </div>
           </div>
-          <span className="num text-xs font-semibold text-slate-600 shrink-0">
+          <span className="num text-xs font-semibold text-white shrink-0">
             {mask(totalGross)} TL
           </span>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="relative w-28 h-28 rounded-full shrink-0" style={{ background: gradient }}>
-            <div className="absolute inset-[18px] rounded-full bg-card flex items-center justify-center text-center">
+          <div className="relative w-28 h-28 rounded-full shrink-0 ring-2 ring-white/20" style={{ background: gradient }}>
+            <div className="absolute inset-[18px] rounded-full bg-[#094F8A] border border-white/20 flex items-center justify-center text-center">
               <div>
-                <p className="text-[9px] text-slate-400">Net Oran</p>
-                <p className="num text-xs font-bold text-primary">
+                <p className="text-[9px] text-sky-100">Net Oran</p>
+                <p className="num text-xs font-bold text-white">
                   {hasAnyData ? `%${Math.round(netPct)}` : '%0'}
                 </p>
               </div>
@@ -209,15 +209,15 @@ export default function YearlyCharts({ year, months, privacyOn, showBarChart = t
             {distItems.map((item) => (
               <div key={item.label} className="text-[10px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 min-w-0 text-slate-600">
+                  <span className="flex items-center gap-1.5 min-w-0 text-sky-100">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                     <span className="truncate">{item.label}</span>
                   </span>
-                  <span className="num shrink-0 font-bold text-slate-800">
+                  <span className="num shrink-0 font-bold text-white">
                     %{item.pct.toFixed(1)}
                   </span>
                 </div>
-                <p className="num text-[10px] text-slate-400 pl-3.5">
+                <p className="num text-[10px] text-sky-100/80 pl-3.5">
                   {mask(item.value)} TL
                 </p>
               </div>
