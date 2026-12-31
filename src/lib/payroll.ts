@@ -520,6 +520,8 @@ export interface PayrollResult {
   extrasNet: number;
   unpaidDeduction: number;
   unpaidDays: number;
+  sickDeduction: number;
+  sickDays: number;
   sgk: number;
   unemployment: number;
   unionDeduction: number;
@@ -567,6 +569,7 @@ export function computePayroll(
   const bonusHours = getBonusHours(s);
 
   let unpaidDays = 0;
+  let sickDays = 0;
   let nonNormalDays = 0;
   let otWeekday = 0;
   let otHoliday = 0;
@@ -579,6 +582,7 @@ export function computePayroll(
     const e = entries[key];
     if (!e) continue;
     if (e.status === 'unpaid') unpaidDays += 1;
+    if (e.status === 'sick') sickDays += 1;
     if (e.status === 'unpaid' || e.status === 'annual' || e.status === 'sick') {
       nonNormalDays += 1;
     }
@@ -595,8 +599,10 @@ export function computePayroll(
 
   const baseDays = getBaseDays(s, year, month);
   const benefitWorkedDays = Math.max(0, baseDays - nonNormalDays);
+  const deductSick = s.deductSickLeave !== false;
   const unpaidHours = unpaidDays * NORMAL_HOURS;
-  const normalHours = Math.max(0, baseDays * NORMAL_HOURS - unpaidHours);
+  const sickHours = deductSick ? sickDays * NORMAL_HOURS : 0;
+  const normalHours = Math.max(0, baseDays * NORMAL_HOURS - unpaidHours - sickHours);
   const normalGross = normalHours * rate;
   const bonusGross = bonusHours * rate;
 
@@ -607,6 +613,7 @@ export function computePayroll(
 
   const nightGross = nightHours * rate * (s.nightRatePct / 100);
   const unpaidDeduction = unpaidHours * rate;
+  const sickDeduction = sickHours * rate;
 
   const social = socialForMonth(s, year, month);
   const benefitsGross = social.benefits
@@ -786,12 +793,20 @@ export function computePayroll(
     exemption +
     netDeductions +
     inKindNetDeducted +
-    extrasNet +
-    unpaidDeduction;
+    extrasNet;
   const netSalary = totalGrossBeforeCeil - totalDeductions + benefitsNet + tisBenefitsNet;
 
+  const deductedSickDays = deductSick ? sickDays : 0;
+  const deductedLeaveDays = unpaidDays + deductedSickDays;
+  const deductedLeaveAmount = unpaidDeduction + sickDeduction;
+
+  const normalDetailNotes: string[] = [];
+  if (unpaidDays > 0) normalDetailNotes.push(`${unpaidDays} gün ücretsiz izin`);
+  if (deductSick && sickDays > 0) normalDetailNotes.push(`${sickDays} gün rapor`);
+  const normalDetailSuffix = normalDetailNotes.length > 0 ? ` (${normalDetailNotes.join(', ')})` : '';
+
   const lines: PayrollLine[] = [
-    { label: 'Normal Çalışma Brütü', detail: `${normalHours.toFixed(1)} saat x ${rate.toFixed(2)} TL`, amount: normalGross, kind: 'earning' },
+    { label: 'Normal Çalışma Brütü', detail: `${normalHours.toFixed(1)} saat x ${rate.toFixed(2)} TL${normalDetailSuffix}`, amount: normalGross, kind: 'earning' },
     { label: 'Sabit İkramiye Brütü', detail: `${bonusHours} saat x ${rate.toFixed(2)} TL`, amount: bonusGross, kind: 'earning' },
     { label: 'Fazla Mesai Brüt Toplamı', detail: `${overtimeHours.toFixed(1)} saat`, amount: overtimeGross, kind: 'earning' },
     { label: 'Gece Vardiyası Farkı', detail: `${nightHours.toFixed(1)} saat`, amount: nightGross, kind: 'earning' },
@@ -827,7 +842,7 @@ export function computePayroll(
     { label: 'Gelir Vergisi', detail: bracketTransitionLabel(carried + taxBase, carried, s), amount: -incomeTax, kind: 'deduction' },
     { label: `Damga Vergisi (%${formatStampRatePct(s)})`, amount: -stampTax, kind: 'deduction' },
     { label: 'Asgari Ücret Vergi İstisnası', detail: 'Gelir + damga vergisinden iade', amount: exemption, kind: 'earning' },
-    { label: 'Ücretsiz İzin Kesintisi', detail: `${unpaidDays} gün x 7,5 saat`, amount: -unpaidDeduction, kind: 'deduction' },
+    { label: 'Ücretsiz İzin / Rapor Kesintisi', detail: `${deductedLeaveDays} gün x 7,5 saat`, amount: -deductedLeaveAmount, kind: 'deduction' },
     { label: 'Günlük Ek Ödemeler (Net)', amount: -extrasNet, kind: 'deduction' },
   ];
 
@@ -889,6 +904,8 @@ export function computePayroll(
     extrasNet,
     unpaidDeduction,
     unpaidDays,
+    sickDeduction,
+    sickDays,
     sgk,
     unemployment,
     unionDeduction,
@@ -993,8 +1010,7 @@ export function calculateOvertimeForTargetNet(
       exemption +
       base.netDeductions +
       base.inKindNetDeducted +
-      base.extrasNet +
-      base.unpaidDeduction;
+      base.extrasNet;
     const netSalary = totalGross - totalDeductions + base.benefitsNet + base.tisBenefitsNet;
     return {
       deltaGross,
@@ -1344,8 +1360,7 @@ export function computeOneHourOvertimeNet(
       exemption +
       base.netDeductions +
       base.inKindNetDeducted +
-      base.extrasNet +
-      base.unpaidDeduction;
+      base.extrasNet;
     const nextNet = totalGross - totalDeductions + base.benefitsNet + base.tisBenefitsNet;
     return Math.max(0, nextNet - base.netSalary);
   };
@@ -1815,8 +1830,3 @@ export function buildTisUpdatedSettings(params: TisDiffParams, diff: TisDiffResu
     monthlyTisDiff: nextTisDiff,
   };
 }
-
-
-
-
-
