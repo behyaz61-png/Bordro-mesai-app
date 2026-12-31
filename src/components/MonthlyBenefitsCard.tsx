@@ -84,22 +84,22 @@ export default function MonthlyBenefitsCard({
   };
 
   return (
-    <section className="bg-card rounded-2xl shadow-sm border-l-4 border-primary overflow-hidden mb-3">
+    <section className="card-signature rounded-2xl shadow-sm overflow-hidden mb-3 text-white">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-slate-50/70 transition"
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-white/10 transition"
         aria-expanded={open}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center shrink-0">
             <Package size={16} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-primary">
+            <p className="text-xs font-bold text-white">
               Ayni & Nakit Sosyal Yardımlar ({monthLabel})
             </p>
-            <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+            <p className="text-[10px] text-sky-100 mt-0.5 truncate">
               {totalCount > 0 ? (
                 <>
                   {inKindItems.length} ayni · {cashItems.length} nakit yardım aktif
@@ -112,21 +112,21 @@ export default function MonthlyBenefitsCard({
         </div>
         <ChevronDown
           size={18}
-          className={`text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`text-white/80 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-3 space-y-3 border-t border-slate-100">
+        <div className="px-4 pb-4 pt-3 space-y-3 border-t border-white/20">
           {/* Sub-tabs */}
-          <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <div className="grid grid-cols-2 gap-1.5 bg-white/15 p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setActiveTab('inKind')}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition ${
                 activeTab === 'inKind'
-                  ? 'bg-claret text-white shadow-sm'
-                  : 'text-slate-600'
+                  ? 'bg-white text-claret shadow-sm'
+                  : 'text-white/85 hover:text-white'
               }`}
             >
               <Package size={13} />
@@ -137,8 +137,8 @@ export default function MonthlyBenefitsCard({
               onClick={() => setActiveTab('cash')}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition ${
                 activeTab === 'cash'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-slate-600'
+                  ? 'bg-white text-primary shadow-sm'
+                  : 'text-white/85 hover:text-white'
               }`}
             >
               <Banknote size={13} />
@@ -148,15 +148,15 @@ export default function MonthlyBenefitsCard({
 
           {activeTab === 'inKind' ? (
             <div className="space-y-3">
-              <div className="flex items-start gap-2 rounded-xl bg-claret-light/40 border border-claret/15 px-3 py-2 text-[10px] text-slate-600 leading-snug">
-                <Info size={13} className="text-claret shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-[10px] text-sky-100 leading-snug">
+                <Info size={13} className="text-sky-200 shrink-0 mt-0.5" />
                 <span>
-                  Brüt tutar <strong>SGK matrahına eklenmez</strong>; kümülatif gelir vergisi ve damga vergisi (%0,759) matrahına dahil edilir. Vergi sonrası net ürün bedeli <strong>Özel Kesintiler</strong>’den otomatik düşülür.
+                  Brüt tutar <strong className="text-white">SGK matrahına eklenmez</strong>; kümülatif gelir vergisi ve damga vergisi (%0,759) matrahına dahil edilir. Vergi sonrası net ürün bedeli <strong className="text-white">Özel Kesintiler</strong>’den otomatik düşülür.
                 </span>
               </div>
 
               <div>
-                <label className="text-[11px] font-medium text-slate-600 block mb-1.5">
+                <label className="text-[11px] font-medium text-sky-100 block mb-1.5">
                   Ayni Yardım Türü
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -167,8 +167,8 @@ export default function MonthlyBenefitsCard({
                       onClick={() => setInKindPreset(preset)}
                       className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition active:scale-95 ${
                         inKindPreset === preset
-                          ? 'bg-claret text-white border-claret'
-                          : 'bg-white border-slate-200 text-slate-600'
+                          ? 'bg-white text-claret border-white font-semibold'
+                          : 'bg-white/15 border-white/25 text-white hover:bg-white/20'
                       }`}
                     >
                       {preset}
@@ -183,12 +183,12 @@ export default function MonthlyBenefitsCard({
                   value={inKindCustomName}
                   onChange={(e) => setInKindCustomName(e.target.value)}
                   placeholder="Özel ürün / yardım adı yazın"
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+                  className="w-full bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
                 />
               )}
 
               <div>
-                <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                <label className="text-[11px] font-medium text-sky-100 block mb-1">
                   Brüt Tutar (TL)
                 </label>
                 <div className="flex gap-2">
@@ -210,16 +210,16 @@ export default function MonthlyBenefitsCard({
                         }
                       }}
                       placeholder="0"
-                      className="num w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-claret/30 focus:border-claret"
+                      className="num w-full bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl pl-3 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/80">
                       TL
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={addInKind}
-                    className="flex items-center gap-1 px-4 py-2.5 rounded-xl bg-claret text-white text-xs font-semibold active:scale-95 transition shrink-0"
+                    className="flex items-center gap-1 px-4 py-2.5 rounded-xl bg-white text-claret text-xs font-bold active:scale-95 transition shrink-0 shadow-sm"
                   >
                     <Plus size={15} /> Ekle
                   </button>
@@ -231,14 +231,14 @@ export default function MonthlyBenefitsCard({
                   {result.inKindBreakdowns.map((ik) => (
                     <li
                       key={ik.id}
-                      className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 space-y-1"
+                      className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-800 truncate">
+                        <span className="text-xs font-semibold text-white truncate">
                           {ik.name}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="num text-xs font-bold text-slate-700">
+                          <span className="num text-xs font-bold text-white">
                             Brüt: {mask(ik.grossAmount)} TL
                           </span>
                           <button
@@ -246,18 +246,18 @@ export default function MonthlyBenefitsCard({
                             onClick={() =>
                               onChangeInKind(inKindItems.filter((x) => x.id !== ik.id))
                             }
-                            className="text-loss/70 hover:text-loss p-0.5"
+                            className="text-rose-200 hover:text-white p-0.5"
                             aria-label={`${ik.name} sil`}
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500">
+                      <div className="flex items-center justify-between text-[10px] text-sky-100">
                         <span className="num">
                           GV ({mask(ik.incomeTax)}) + DV ({mask(ik.stampTax)}) = {mask(ik.totalTax)} TL
                         </span>
-                        <span className="num font-semibold text-loss">
+                        <span className="num font-semibold text-rose-200">
                           Kesinti: −{mask(ik.netDeducted)} TL
                         </span>
                       </div>
@@ -268,10 +268,10 @@ export default function MonthlyBenefitsCard({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-start gap-2 rounded-xl bg-primary-light/60 border border-primary/15 px-3 py-2 text-[10px] text-slate-600 leading-snug">
-                <Info size={13} className="text-primary shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-[10px] text-sky-100 leading-snug">
+                <Info size={13} className="text-sky-200 shrink-0 mt-0.5" />
                 <span>
-                  Girilen brüt tutar üzerinden yasal kesintiler (SGK %14, İşsizlik %1, Gelir Vergisi, Damga %0,759) hesaplanır ve kalan <strong>net tutar</strong> maaşa eklenir.
+                  Girilen brüt tutar üzerinden yasal kesintiler (SGK %14, İşsizlik %1, Gelir Vergisi, Damga %0,759) hesaplanır ve kalan <strong className="text-white">net tutar</strong> maaşa eklenir.
                 </span>
               </div>
 
@@ -283,8 +283,8 @@ export default function MonthlyBenefitsCard({
                     onClick={() => setCashName(s)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition active:scale-95 ${
                       cashName === s
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white border-slate-200 text-slate-600'
+                        ? 'bg-white text-primary border-white font-semibold'
+                        : 'bg-white/15 border-white/25 text-white hover:bg-white/20'
                     }`}
                   >
                     {s}
@@ -304,7 +304,7 @@ export default function MonthlyBenefitsCard({
                     }
                   }}
                   placeholder="Yardım adı (ör. Bayram Harçlığı)"
-                  className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  className="flex-1 min-w-0 bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
                 />
                 <div className="relative w-28 shrink-0">
                   <input
@@ -324,14 +324,14 @@ export default function MonthlyBenefitsCard({
                       }
                     }}
                     placeholder="0"
-                    className="num w-full border border-slate-200 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="num w-full bg-white/15 text-white placeholder:text-white/50 border border-white/25 rounded-xl pl-3 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white"
                   />
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">TL</span>
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-white/80">TL</span>
                 </div>
                 <button
                   type="button"
                   onClick={addCash}
-                  className="p-2.5 rounded-xl bg-primary text-white active:scale-95 transition shrink-0"
+                  className="p-2.5 rounded-xl bg-white text-primary active:scale-95 transition shrink-0 shadow-sm"
                   aria-label="Nakit sosyal yardım ekle"
                 >
                   <Plus size={18} />
@@ -343,14 +343,14 @@ export default function MonthlyBenefitsCard({
                   {result.cashSocialBreakdowns.map((cb) => (
                     <li
                       key={cb.id}
-                      className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 space-y-1"
+                      className="rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-800 truncate">
+                        <span className="text-xs font-semibold text-white truncate">
                           {cb.name}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="num text-xs font-bold text-slate-700">
+                          <span className="num text-xs font-bold text-white">
                             Brüt: {mask(cb.grossAmount)} TL
                           </span>
                           <button
@@ -358,18 +358,18 @@ export default function MonthlyBenefitsCard({
                             onClick={() =>
                               onChangeCash(cashItems.filter((x) => x.id !== cb.id))
                             }
-                            className="text-loss/70 hover:text-loss p-0.5"
+                            className="text-rose-200 hover:text-white p-0.5"
                             aria-label={`${cb.name} sil`}
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500">
+                      <div className="flex items-center justify-between text-[10px] text-sky-100">
                         <span className="num">
                           Kesinti: −{mask(cb.totalDeductions)} TL
                         </span>
-                        <span className="num font-semibold text-gain">
+                        <span className="num font-semibold text-emerald-200">
                           Net Katkı: +{mask(cb.netAdded)} TL
                         </span>
                       </div>
