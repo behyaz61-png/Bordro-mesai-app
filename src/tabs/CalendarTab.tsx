@@ -87,7 +87,8 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
 
   const selected = selectedDay !== null ? getEntry(data, dayKey(year, month, selectedDay)) : null;
 
-  const monthHasData = result.totalGross > 0 || result.netDeductions > 0 || result.unpaidDays > 0;
+  const monthHasData =
+    result.totalGross > 0 || result.netDeductions > 0 || result.unpaidDays > 0 || result.sickDays > 0;
 
   return (
     <div className="pb-2">
@@ -186,38 +187,38 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
       {/* Live 1-hour overtime net yield & annual leave bar */}
       <div className="px-4 pt-3 space-y-2">
         {oneHourNet.rate > 0 && (
-          <div className="flex items-start gap-2.5 bg-primary-light/70 border border-primary/20 rounded-xl px-3 py-2.5 shadow-sm">
-            <div className="w-6 h-6 rounded-lg bg-primary text-white flex items-center justify-center shrink-0 mt-0.5">
-              <Zap size={13} />
+          <div className="card-signature flex items-start gap-2.5 rounded-2xl px-3.5 py-3 shadow-sm text-white">
+            <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <Zap size={14} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] leading-snug text-slate-700 font-medium">
-                Mevcut <strong className="num text-claret">%{(oneHourNet.taxRate * 100).toFixed(0)}</strong> vergi diliminizde{' '}
+              <p className="text-[11px] leading-snug text-white font-medium">
+                Mevcut <strong className="num text-white font-bold">%{(oneHourNet.taxRate * 100).toFixed(0)}</strong> vergi diliminizde{' '}
                 <strong>1 saat</strong> fazla mesai cebinize net{' '}
-                <strong className="num text-primary">{mask(oneHourNet.weekdayNet)} TL</strong> bırakıyor.
+                <strong className="num text-emerald-200 font-bold">{mask(oneHourNet.weekdayNet)} TL</strong> bırakıyor.
               </p>
-              <p className="num text-[10px] text-slate-500 mt-0.5">
+              <p className="num text-[10px] text-sky-100 mt-0.5">
                 Hafta içi ({oneHourNet.weekdayMultiplier}x): {mask(oneHourNet.weekdayNet)} TL · Pazar/Tatil ({oneHourNet.holidayMultiplier}x): {mask(oneHourNet.holidayNet)} TL
               </p>
             </div>
           </div>
         )}
-        <div className="flex items-center justify-between bg-card rounded-xl px-3 py-2.5 shadow-sm border border-slate-100">
+        <div className="card-signature flex items-center justify-between rounded-2xl px-3.5 py-3 shadow-sm text-white">
           <div className="flex items-center gap-2">
-            <Palmtree size={16} className="text-accent" />
-            <span className="text-xs font-medium text-slate-700">Kalan Yıllık İzin:</span>
-            <span className="num text-xs font-bold text-primary">{leaveLeft} Gün</span>
+            <Palmtree size={16} className="text-amber-300" />
+            <span className="text-xs font-medium text-white">Kalan Yıllık İzin:</span>
+            <span className="num text-xs font-bold text-white">{leaveLeft} Gün</span>
           </div>
-          <span className="num text-[11px] text-slate-400">Kullanılan: {leaveUsed} Gün</span>
+          <span className="num text-[11px] text-sky-100">Kullanılan: {leaveUsed} Gün</span>
         </div>
       </div>
 
       {/* Calendar grid */}
       <div className="px-4 pt-4">
-        <div className="bg-card rounded-2xl shadow-sm p-3">
+        <div className="card-signature rounded-2xl shadow-sm p-3 text-white">
           <div className="grid grid-cols-7 mb-1">
             {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((d, i) => (
-              <div key={d} className={`text-center text-[11px] font-medium py-1 ${i >= 5 ? 'text-loss' : 'text-slate-400'}`}>
+              <div key={d} className={`text-center text-[11px] font-medium py-1 ${i >= 5 ? 'text-rose-200' : 'text-sky-100'}`}>
                 {d}
               </div>
             ))}
@@ -232,16 +233,24 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
               const entry = getEntry(data, dayKey(year, month, day));
               const hasData = !isDayEmpty(entry);
               const isToday = day === now.getDate() && month === now.getMonth() && year === now.getFullYear();
-              const isSunday = dow === 6;
+              const isWeekend = dow >= 5;
               return (
                 <button
                   key={day}
                   onClick={() => setSelectedDay(day)}
                   className={`relative flex flex-col items-center rounded-xl py-1.5 transition active:scale-95 ${
-                    selectedDay === day ? 'bg-claret-light ring-1 ring-claret' : hasData ? 'bg-sky-50' : ''
+                    selectedDay === day ? 'bg-white/25 ring-1 ring-white' : hasData ? 'bg-white/10' : 'hover:bg-white/10'
                   }`}
                 >
-                  <span className={`num text-sm ${isToday ? 'font-bold text-primary' : isSunday ? 'text-loss/70' : 'text-slate-700'}`}>
+                  <span
+                    className={`num text-sm ${
+                      isToday
+                        ? 'rounded-md bg-white px-1.5 text-primary font-bold shadow-xs'
+                        : isWeekend
+                          ? 'text-rose-200'
+                          : 'text-white'
+                    }`}
+                  >
                     {day}
                   </span>
                   <span className="flex max-w-full flex-wrap items-center justify-center gap-0.5 mt-0.5 min-h-[13px]">
@@ -254,7 +263,15 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
                       </span>
                     )}
                     {entry.status === 'annual' && <span className="rounded bg-accent px-1 text-[8px] leading-[13px] font-bold text-white">İzin</span>}
-                    {entry.status === 'sick' && <span className="rounded bg-accent px-1 text-[8px] leading-[13px] font-bold text-white">Rapor</span>}
+                    {entry.status === 'sick' && (
+                      <span
+                        className={`rounded px-1 text-[8px] leading-[13px] font-bold text-white ${
+                          data.settings.deductSickLeave !== false ? 'bg-loss' : 'bg-accent'
+                        }`}
+                      >
+                        Rapor
+                      </span>
+                    )}
                     {entry.status === 'unpaid' && <span className="rounded bg-loss px-1 text-[8px] leading-[13px] font-bold text-white">Ücretsiz</span>}
                     {entry.extras.length > 0 && <span className="rounded bg-gain px-1 text-[8px] leading-[13px] font-bold text-white">Ek</span>}
                     {entry.deductions.length > 0 && <span className="rounded bg-slate-500 px-1 text-[8px] leading-[13px] font-bold text-white">Kes.</span>}
@@ -263,11 +280,17 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-slate-100 text-[10px] text-slate-500">
-            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-primary" />Fazla mesai</span>
-            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-accent" />İzin / Rapor</span>
-            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-loss" />Kesinti / Ücretsiz</span>
-            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-gain" />Ek ödeme</span>
+          <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-white/20 text-[10px] text-sky-100">
+            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-sky-300" />Fazla mesai</span>
+            <span className="flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+              {data.settings.deductSickLeave !== false ? 'Yıllık izin' : 'İzin / Rapor'}
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-loss" />
+              {data.settings.deductSickLeave !== false ? 'Kesinti / Ücretsiz / Rapor' : 'Kesinti / Ücretsiz'}
+            </span>
+            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />Ek ödeme</span>
           </div>
         </div>
         {!monthHasData && (
