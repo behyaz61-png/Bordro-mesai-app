@@ -148,8 +148,15 @@ export default function DaySheet({ monthLabel, initial, statusOptions, settings,
             {entry.status === 'unpaid' && (
               <p className="text-[11px] text-loss mt-1.5">7,5 saatlik normal çalışma ücreti bu aydan düşülecek.</p>
             )}
-            {(entry.status === 'annual' || entry.status === 'sick') && (
+            {entry.status === 'annual' && (
               <p className="text-[11px] text-gain mt-1.5">Maaştan kesinti yapılmaz.</p>
+            )}
+            {entry.status === 'sick' && (
+              safeSettings.deductSickLeave !== false ? (
+                <p className="text-[11px] text-loss mt-1.5">7,5 saatlik normal çalışma ücreti bu aydan düşülecek.</p>
+              ) : (
+                <p className="text-[11px] text-gain mt-1.5">Maaştan kesinti yapılmaz.</p>
+              )
             )}
           </div>
 
