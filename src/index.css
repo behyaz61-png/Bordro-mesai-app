@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-surface: #F4F7FA;
+  --color-surface: #FFFFFF;
   --color-card: #FFFFFF;
   --color-primary: #0077C8;
   --color-primary-light: #E0F0FB;
@@ -22,8 +22,12 @@ html {
 }
 
 body {
-  @apply bg-[#6D1D3A] text-slate-800 font-sans antialiased;
+  @apply bg-white text-slate-800 font-sans antialiased;
   overscroll-behavior-y: none;
+}
+
+.card-signature {
+  background: linear-gradient(135deg, #0077C8 0%, #0068AD 54%, #8A1538 100%);
 }
 
 .num {
