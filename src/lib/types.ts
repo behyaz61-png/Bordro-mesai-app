@@ -96,6 +96,7 @@ export interface Settings {
   hourlyGrossHistory: Record<string, number>;
   autoCarry: boolean;
   annualLeaveEntitlement: number;
+  deductSickLeave?: boolean;
   benefits: Benefit[];
   fixedExpenses: FixedExpense[];
   monthlyInKindBenefits?: Record<string, InKindBenefit[]>;
@@ -129,7 +130,7 @@ export interface AppData {
   entries: Record<string, DayEntry>;
 }
 
-export const DEFAULT_REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/behyaz61-png/Bordro-mesai-app/main/public/mevzuat-config.json';
+export const DEFAULT_REMOTE_CONFIG_URL = './mevzuat-config.json';
 
 export const DEFAULT_SETTINGS: Settings = {
   salaryType: 'hourly_gross',
@@ -153,6 +154,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hourlyGrossHistory: {},
   autoCarry: true,
   annualLeaveEntitlement: 14,
+  deductSickLeave: true,
   benefits: [],
   fixedExpenses: [],
   childCount: 0,
