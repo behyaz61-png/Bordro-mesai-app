@@ -48,6 +48,7 @@ function toPositiveNumber(val: unknown): number | null {
 function normalizeStampRate(val: unknown): number | null {
   const n = toPositiveNumber(val);
   if (n === null) return null;
+  // Support both decimal ratio (0.00759) and percent notation (0.759)
   if (n > 0.05 && n <= 10) return n / 100;
   if (n > 0 && n <= 0.05) return n;
   return null;
@@ -114,6 +115,7 @@ export function parseRemoteLegislationJson(raw: unknown): RemoteLegislationPaylo
   if (!raw || typeof raw !== 'object') return null;
   const root = raw as Record<string, unknown>;
 
+  // Multi-year map support: { latestYear?: number, years: { "2026": {...}, "2027": {...} } }
   if (root.years && typeof root.years === 'object' && !Array.isArray(root.years)) {
     const yearsMap = root.years as Record<string, unknown>;
     const yearKeys = Object.keys(yearsMap)
@@ -135,6 +137,7 @@ export function parseRemoteLegislationJson(raw: unknown): RemoteLegislationPaylo
     }
   }
 
+  // Direct object support
   return extractEntry(root);
 }
 
@@ -146,11 +149,11 @@ export function resolveRemoteConfigUrl(rawUrl?: string): string | null {
 
   if (trimmed.startsWith('./') || trimmed.startsWith('/')) {
     if (isFileProtocol) {
+      // Relative fetch under file:// Android WebView is blocked; silently skip for offline fallback.
       return null;
     }
     return trimmed;
   }
-
   try {
     const base = typeof window !== 'undefined' ? window.location.href : 'https://localhost/';
     const parsed = new URL(trimmed, base);
@@ -247,6 +250,7 @@ export async function syncRemoteLegislation(
       differs(settings.bracket4, remote.bracket4) ||
       (remote.severanceCeiling !== undefined && differs(settings.severanceCeiling, remote.severanceCeiling));
 
+    // In silent startup mode, do not overwrite intentional manual edits for the same year & period
     const shouldApply = manual
       ? isNewerYear || isNewerPeriod || valuesChanged
       : isNewerYear || isNewerPeriod || (settings.legislationSource !== 'manual' && valuesChanged);
