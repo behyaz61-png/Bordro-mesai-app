@@ -27,9 +27,9 @@ export interface RemoteSyncResult {
 export const SAMPLE_REMOTE_CONFIG_JSON = `{
   "year": 2027,
   "period": "2027",
-  "minWageGross": 42500,
-  "minWageNet": 36125,
-  "sgkCeiling": 382500,
+  "minWageGross": 42966,
+  "minWageNet": 36521.1,
+  "sgkCeiling": 386694,
   "stampTaxRate": 0.00759,
   "brackets": {
     "bracket1": 240000,
@@ -37,7 +37,7 @@ export const SAMPLE_REMOTE_CONFIG_JSON = `{
     "bracket3": 1900000,
     "bracket4": 6700000
   },
-  "severanceCeiling": 92000
+  "severanceCeiling": 88475.84
 }`;
 
 function toPositiveNumber(val: unknown): number | null {
@@ -48,7 +48,6 @@ function toPositiveNumber(val: unknown): number | null {
 function normalizeStampRate(val: unknown): number | null {
   const n = toPositiveNumber(val);
   if (n === null) return null;
-  // Support both decimal ratio (0.00759) and percent notation (0.759)
   if (n > 0.05 && n <= 10) return n / 100;
   if (n > 0 && n <= 0.05) return n;
   return null;
@@ -115,7 +114,6 @@ export function parseRemoteLegislationJson(raw: unknown): RemoteLegislationPaylo
   if (!raw || typeof raw !== 'object') return null;
   const root = raw as Record<string, unknown>;
 
-  // Multi-year map support: { latestYear?: number, years: { "2026": {...}, "2027": {...} } }
   if (root.years && typeof root.years === 'object' && !Array.isArray(root.years)) {
     const yearsMap = root.years as Record<string, unknown>;
     const yearKeys = Object.keys(yearsMap)
@@ -137,7 +135,6 @@ export function parseRemoteLegislationJson(raw: unknown): RemoteLegislationPaylo
     }
   }
 
-  // Direct object support
   return extractEntry(root);
 }
 
@@ -149,7 +146,6 @@ export function resolveRemoteConfigUrl(rawUrl?: string): string | null {
 
   if (trimmed.startsWith('./') || trimmed.startsWith('/')) {
     if (isFileProtocol) {
-      // Relative fetch under file:// Android WebView is blocked; silently skip for offline fallback.
       return null;
     }
     return trimmed;
@@ -235,7 +231,7 @@ export async function syncRemoteLegislation(
       };
     }
 
-    const localYear = settings.legislationYear ?? 2026;
+    const localYear = settings.legislationYear ?? 2027;
     const localPeriod = settings.legislationPeriod ?? String(localYear);
     const isNewerYear = remote.year > localYear;
     const isNewerPeriod = remote.year === localYear && remote.period !== localPeriod;
@@ -251,7 +247,6 @@ export async function syncRemoteLegislation(
       differs(settings.bracket4, remote.bracket4) ||
       (remote.severanceCeiling !== undefined && differs(settings.severanceCeiling, remote.severanceCeiling));
 
-    // In silent startup mode, do not overwrite intentional manual edits for the same year & period
     const shouldApply = manual
       ? isNewerYear || isNewerPeriod || valuesChanged
       : isNewerYear || isNewerPeriod || (settings.legislationSource !== 'manual' && valuesChanged);
