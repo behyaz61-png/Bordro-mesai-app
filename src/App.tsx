@@ -324,9 +324,12 @@ export default function App() {
             }`}
             aria-hidden={tab !== 'settings'}
           >
-            <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-slate-200 px-4 pb-3 safe-top-pad">
-              <h1 className="text-sm font-semibold text-slate-900">Ayarlar</h1>
-              <p className="text-[11px] text-slate-400">Değişiklikler otomatik kaydedilir</p>
+            <div
+              className="sticky top-0 z-20 rounded-b-3xl px-4 pb-3.5 safe-top-pad text-white shadow-md border-b-4 border-claret"
+              style={{ background: 'linear-gradient(135deg, #0077C8 0%, #0068AD 54%, #8A1538 100%)' }}
+            >
+              <h1 className="text-sm font-semibold text-white">Ayarlar</h1>
+              <p className="text-[11px] text-sky-100">Değişiklikler otomatik kaydedilir</p>
             </div>
             <SettingsTab data={data} setData={setData} year={viewYear} month={viewMonth} />
           </section>
