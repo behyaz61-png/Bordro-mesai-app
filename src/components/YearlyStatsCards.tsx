@@ -27,6 +27,13 @@ interface TaxTransitionItem {
 const earnedNet = (r: PayrollResult) => r.netSalary + r.netDeductions;
 
 export default function YearlyStatsCards({ year, months, settings, privacyOn }: Props) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const isFutureMonth = (m: number) =>
+    year > currentYear || (year === currentYear && m > currentMonth);
+  const hasFutureMonths = year > currentYear || (year === currentYear && currentMonth < 11);
+
   const isNetSalaryMode = settings.salaryType === 'hourly_net' || settings.salaryType === 'monthly_net';
   const mask = (n: number) => (privacyOn ? '••••••' : fmtTL(n));
   const fmtHours = (h: number) =>
@@ -241,7 +248,7 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
               <p className="text-[10px] text-sky-100">Ocak–Aralık net maaş ve fazla mesai geliri</p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 text-[10px] text-sky-100 shrink-0">
+          <div className="flex items-center gap-2 text-[10px] text-sky-100 shrink-0">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-sm bg-white inline-block" />
               Net
@@ -250,6 +257,12 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
               <span className="w-2 h-2 rounded-sm bg-amber-300 inline-block" />
               Mesai
             </span>
+            {hasFutureMonths && (
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-white/30 border border-dashed border-white/80 inline-block" />
+                Tahmini
+              </span>
+            )}
           </div>
         </div>
 
@@ -269,6 +282,7 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
               const netH = hasNet ? Math.max(6, (netVal / maxTrendVal) * 100) : 0;
               const otH = hasOt ? Math.max(6, (r.overtimeGross / maxTrendVal) * 100) : 0;
               const isSelected = selectedMonth === m;
+              const future = isFutureMonth(m);
               return (
                 <button
                   key={m}
@@ -282,20 +296,32 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
                   <div className="h-28 w-full flex items-end justify-center gap-[2px] px-0.5">
                     <div
                       className={`w-1.5 rounded-t transition-all ${
-                        hasNet ? 'bg-white' : 'bg-white/20 h-[2px]'
+                        hasNet
+                          ? future
+                            ? 'bg-white/30 border border-dashed border-white/75'
+                            : 'bg-white'
+                          : 'bg-white/20 h-[2px]'
                       }`}
                       style={hasNet ? { height: `${netH}%` } : undefined}
                     />
                     <div
                       className={`w-1.5 rounded-t transition-all ${
-                        hasOt ? 'bg-amber-300' : 'bg-white/20 h-[2px]'
+                        hasOt
+                          ? future
+                            ? 'bg-amber-300/35 border border-dashed border-amber-200/80'
+                            : 'bg-amber-300'
+                          : 'bg-white/20 h-[2px]'
                       }`}
                       style={hasOt ? { height: `${otH}%` } : undefined}
                     />
                   </div>
                   <span
                     className={`mt-1.5 text-[9px] font-medium ${
-                      isSelected ? 'text-white font-bold' : 'text-sky-100'
+                      isSelected
+                        ? 'text-white font-bold'
+                        : future
+                          ? 'text-sky-100/60'
+                          : 'text-sky-100'
                     }`}
                   >
                     {SHORT_MONTHS[m]}
@@ -309,9 +335,16 @@ export default function YearlyStatsCards({ year, months, settings, privacyOn }: 
         {selected && selectedMonth !== null ? (
           <div className="mt-2.5 rounded-xl bg-white/10 border border-white/20 px-3 py-2.5">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-white">
-                {MONTH_NAMES[selectedMonth]} {year}
-              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-xs font-bold text-white">
+                  {MONTH_NAMES[selectedMonth]} {year}
+                </span>
+                {isFutureMonth(selectedMonth) && (
+                  <span className="rounded-md bg-white/15 border border-white/20 px-1.5 py-0.5 text-[9px] font-medium text-sky-100 leading-none">
+                    Tahmini
+                  </span>
+                )}
+              </div>
               <span className="num text-[10px] font-semibold text-amber-200">
                 {fmtHours(selected.overtimeHours)} saat mesai
               </span>
