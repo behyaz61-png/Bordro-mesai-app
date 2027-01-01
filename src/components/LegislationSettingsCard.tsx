@@ -35,7 +35,7 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
   const [copiedSchema, setCopiedSchema] = useState(false);
 
   const stampPctNum = Math.round(getStampRate(settings) * 100 * 10000) / 10000;
-  const activeYear = settings.legislationYear ?? 2026;
+  const activeYear = settings.legislationYear ?? 2027;
   const activePeriod = settings.legislationPeriod ?? String(activeYear);
   const minWageNet =
     settings.minWageNet !== undefined
@@ -234,7 +234,7 @@ export default function LegislationSettingsCard({ settings, onUpdateSettings, on
               }
               className="flex items-center gap-1 text-[10px] font-medium text-sky-100 hover:text-white transition"
             >
-              <RotateCcw size={11} /> 2026 Varsayılana Dön
+              <RotateCcw size={11} /> 2027 Varsayılana Dön
             </button>
           </div>
 
