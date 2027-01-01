@@ -83,7 +83,7 @@ export default defineConfig(() => {
           name: 'Mesai ve Bordro Takip',
           short_name: 'Mesai Takip',
           description: 'Günlük mesai, vardiya, yıllık izin ve aylık/yıllık bordro hesaplama ve takip uygulaması.',
-          theme_color: '#6D1D3A',
+          theme_color: '#0077C8',
           background_color: '#F4F7FA',
           display: 'standalone',
           orientation: 'portrait',
