@@ -20,9 +20,15 @@ interface Props {
 
 export default function YearTab({ data, setData, refYear, refMonth, privacyOn, onTogglePrivacy }: Props) {
   const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const [year, setYear] = useState(currentYear);
   const s = data.settings;
   const isNetSalaryMode = s.salaryType === 'hourly_net' || s.salaryType === 'monthly_net';
+  const mask = (n: number) => (privacyOn ? '••••••' : fmtTL(n));
+  const isFutureMonth = (m: number) =>
+    year > currentYear || (year === currentYear && m > currentMonth);
+  const hasFutureMonths = year > currentYear || (year === currentYear && currentMonth < 11);
 
   const updateSettings = (patch: Partial<Settings>) => {
     setData({ ...data, settings: { ...s, ...patch } });
@@ -40,8 +46,10 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
 
   const totals = useMemo(() => {
     let net = 0, gross = 0, otHours = 0, otGross = 0, nightHours = 0, incomeTax = 0, sgk = 0, exemption = 0;
-    for (const r of months) {
-      net += r.netSalary + r.netDeductions;
+    let realizedNet = 0, realizedGross = 0;
+    months.forEach((r, m) => {
+      const mNet = r.netSalary + r.netDeductions;
+      net += mNet;
       gross += r.totalGross;
       otHours += r.overtimeHours;
       otGross += r.overtimeGross;
@@ -49,9 +57,13 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
       incomeTax += r.incomeTax - r.taxExemption;
       sgk += r.sgk + r.unemployment;
       exemption += r.taxExemption;
-    }
-    return { net, gross, otHours, otGross, nightHours, incomeTax, sgk, exemption };
-  }, [months]);
+      if (year < currentYear || (year === currentYear && m <= currentMonth)) {
+        realizedNet += mNet;
+        realizedGross += r.totalGross;
+      }
+    });
+    return { net, gross, realizedNet, realizedGross, otHours, otGross, nightHours, incomeTax, sgk, exemption };
+  }, [months, year, currentYear, currentMonth]);
 
   const maxNet = Math.max(...months.map((r) => r.netSalary + r.netDeductions), 1);
   const maxOt = Math.max(...months.map((r) => r.overtimeHours), 1);
@@ -88,11 +100,17 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
           <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-sky-100 font-medium">
             <Banknote size={13} /> Yıl Boyunca Toplam Net Kazanç
           </div>
-          <p className="num text-2xl font-bold mt-1 text-white">{fmtTL(totals.net)} TL</p>
+          <p className="num text-2xl font-bold mt-1 text-white">{mask(totals.realizedNet)} TL</p>
           <div className="flex items-center gap-1.5 mt-2 text-[11px] text-sky-100">
             <Wallet size={12} className="text-emerald-300" />
-            Toplam Brüt: <span className="num font-semibold text-white">{fmtTL(totals.gross)} TL</span>
+            Toplam Brüt: <span className="num font-semibold text-white">{mask(totals.realizedGross)} TL</span>
           </div>
+          {hasFutureMonths && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/10 border border-white/20 px-3 py-1.5 text-[11px] text-sky-100">
+              <span>Yıl Sonu Tahmini (12 Ay):</span>
+              <span className="num font-semibold text-white">{mask(totals.net)} TL</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -166,13 +184,23 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
               {months.map((r, m) => {
                 const hasData = r.totalGross > 0;
                 const earnedNet = r.netSalary + r.netDeductions;
+                const future = isFutureMonth(m);
                 return (
-                  <tr key={m} className="border-t border-white/20">
-                    <td className="px-3 py-2 text-white font-medium">{MONTH_NAMES[m]}</td>
-                    <td className={`num px-3 py-2 text-right font-semibold ${hasData ? 'text-emerald-200' : 'text-white/40'}`}>
-                      {hasData ? fmtTL(earnedNet) : '—'}
+                  <tr key={m} className={`border-t border-white/20 ${future ? 'opacity-65' : ''}`}>
+                    <td className="px-3 py-2 text-white font-medium">
+                      <div className="flex items-center gap-1.5">
+                        <span>{MONTH_NAMES[m]}</span>
+                        {future && (
+                          <span className="rounded-md bg-white/15 border border-white/20 px-1.5 py-0.5 text-[9px] font-medium text-sky-100 leading-none">
+                            Tahmini
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className={`num px-3 py-2 text-right ${hasData ? 'text-white' : 'text-white/40'}`}>
+                    <td className={`num px-3 py-2 text-right font-semibold ${hasData ? (future ? 'text-emerald-200/80' : 'text-emerald-200') : 'text-white/40'}`}>
+                      {hasData ? mask(earnedNet) : '—'}
+                    </td>
+                    <td className={`num px-3 py-2 text-right ${hasData ? (future ? 'text-white/80' : 'text-white') : 'text-white/40'}`}>
                       {hasData ? r.overtimeHours.toFixed(1) : '—'}
                     </td>
                     <td className="px-3 py-2">
@@ -180,7 +208,7 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
                         <div className="h-1.5 flex-1 bg-white/20 rounded-full overflow-hidden">
                           {hasData && (
                             <div
-                              className="h-full bg-white rounded-full"
+                              className={`h-full rounded-full ${future ? 'bg-white/55' : 'bg-white'}`}
                               style={{ width: `${(earnedNet / maxNet) * 100}%` }}
                             />
                           )}
@@ -188,7 +216,7 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
                         <div className="h-1.5 w-8 bg-white/20 rounded-full overflow-hidden">
                           {r.overtimeHours > 0 && (
                             <div
-                              className="h-full bg-accent rounded-full"
+                              className={`h-full rounded-full ${future ? 'bg-accent/60' : 'bg-accent'}`}
                               style={{ width: `${(r.overtimeHours / maxOt) * 100}%` }}
                             />
                           )}
