@@ -130,7 +130,7 @@ export interface AppData {
   entries: Record<string, DayEntry>;
 }
 
-export const DEFAULT_REMOTE_CONFIG_URL = './mevzuat-config.json';
+export const DEFAULT_REMOTE_CONFIG_URL = 'https://gist.githubusercontent.com/behyaz61-png/607d07d0b4048237d44493c271826525/raw/mevzuat-config.json';
 
 export const DEFAULT_SETTINGS: Settings = {
   salaryType: 'hourly_gross',
