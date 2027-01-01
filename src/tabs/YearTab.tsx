@@ -61,29 +61,30 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
 
   return (
     <div className="pb-2">
-      <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-slate-200 px-4 pb-3 safe-top-pad">
+      <div
+        className="sticky top-0 z-20 rounded-b-3xl px-4 pb-4 safe-top-pad text-white shadow-lg border-b-4 border-claret overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #0077C8 0%, #0068AD 54%, #8A1538 100%)' }}
+      >
         <div className="flex items-center justify-between mb-2">
-          <button onClick={() => changeYear(-1)} className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition" aria-label="Önceki yıl">
-            <ChevronLeft size={20} className="text-slate-600" />
+          <button onClick={() => changeYear(-1)} className="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition text-white" aria-label="Önceki yıl">
+            <ChevronLeft size={20} className="text-white" />
           </button>
-          <p className="text-sm font-semibold text-slate-900">{year} Yıllık Özet</p>
+          <p className="text-sm font-semibold text-white">{year} Yıllık Özet</p>
           <div className="flex items-center gap-1">
             <button
               onClick={onTogglePrivacy}
-              className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition text-slate-500"
+              className="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition text-white"
               aria-label={privacyOn ? 'Tutarları göster' : 'Tutarları gizle'}
             >
               {privacyOn ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
-            <button onClick={() => changeYear(1)} className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition" aria-label="Sonraki yıl">
-              <ChevronRight size={20} className="text-slate-600" />
+            <button onClick={() => changeYear(1)} className="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition text-white" aria-label="Sonraki yıl">
+              <ChevronRight size={20} className="text-white" />
             </button>
           </div>
         </div>
-      </div>
 
-      <div className="px-4 pt-3 grid grid-cols-2 gap-3">
-        <div className="card-signature rounded-2xl px-4 py-4 text-white shadow-sm col-span-2">
+        <div className="border-t border-white/20 pt-3">
           <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-sky-100 font-medium">
             <Banknote size={13} /> Yıl Boyunca Toplam Net Kazanç
           </div>
@@ -93,6 +94,9 @@ export default function YearTab({ data, setData, refYear, refMonth, privacyOn, o
             Toplam Brüt: <span className="num font-semibold text-white">{fmtTL(totals.gross)} TL</span>
           </div>
         </div>
+      </div>
+
+      <div className="px-4 pt-3 grid grid-cols-2 gap-3">
 
         <div className="card-signature rounded-2xl px-4 py-3.5 shadow-sm text-white">
           <div className="flex items-center gap-1.5 text-[10px] text-sky-100 uppercase tracking-wide">
