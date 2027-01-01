@@ -122,7 +122,7 @@ export function mergeSettings(rawSettings?: Partial<Settings> | null, nowIso = n
     merged.legislationYear = DEFAULT_SETTINGS.legislationYear;
   }
   if (!merged.legislationPeriod) {
-    merged.legislationPeriod = String(merged.legislationYear ?? 2026);
+    merged.legislationPeriod = String(merged.legislationYear ?? 2027);
   }
   if (typeof merged.remoteAutoSync !== 'boolean') {
     merged.remoteAutoSync = DEFAULT_SETTINGS.remoteAutoSync;
