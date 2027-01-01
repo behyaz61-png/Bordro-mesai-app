@@ -93,42 +93,43 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
   return (
     <div className="pb-2">
       {/* Sticky summary header */}
-      <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-slate-200 px-4 pb-3 safe-top-pad">
+      <div
+        className="sticky top-0 z-20 rounded-b-3xl px-4 pb-4 safe-top-pad text-white shadow-lg border-b-4 border-claret overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #0077C8 0%, #0068AD 54%, #8A1538 100%)' }}
+      >
         <div className="flex items-center justify-between mb-2">
           <button
             onClick={() => changeMonth(-1)}
-            className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition"
+            className="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition text-white"
             aria-label="Önceki ay"
           >
-            <ChevronLeft size={20} className="text-slate-600" />
+            <ChevronLeft size={20} className="text-white" />
           </button>
           <div className="text-center">
-            <p className="text-sm font-semibold text-slate-900">{MONTH_NAMES[month]} {year}</p>
-            <p className="text-xs text-slate-400">{monthDays.dim} gün</p>
+            <p className="text-sm font-semibold text-white">{MONTH_NAMES[month]} {year}</p>
+            <p className="text-xs text-sky-100">{monthDays.dim} gün</p>
           </div>
           <button
             onClick={() => changeMonth(1)}
-            className="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition"
+            className="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition text-white"
             aria-label="Sonraki ay"
           >
-            <ChevronRight size={20} className="text-slate-600" />
+            <ChevronRight size={20} className="text-white" />
           </button>
         </div>
-        <div
-          className="rounded-2xl px-4 py-4 text-white shadow-lg border-b-4 border-claret overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, #0077C8 0%, #0068AD 54%, #8A1538 100%)' }}
-        >
+
+        <div className="border-t border-white/20 pt-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-wide text-sky-100 font-medium">Ele Geçecek Net Maaş</p>
-              <p className="num text-3xl font-bold mt-1">
+              <p className="num text-3xl font-bold mt-1 text-white">
                 {mask(result.netSalary)} <span className="text-base font-medium">TL</span>
               </p>
             </div>
             <div className="flex flex-col items-end gap-2 shrink-0">
               <button
                 onClick={onTogglePrivacy}
-                className="rounded-full border border-white/25 bg-white/10 p-1.5 text-white/90 transition active:scale-95"
+                className="rounded-full border border-white/25 bg-white/10 p-1.5 text-white transition active:scale-95"
                 aria-label={privacyOn ? 'Tutarları göster' : 'Tutarları gizle'}
               >
                 {privacyOn ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -140,12 +141,12 @@ export default function CalendarTab({ data, setData, year, month, onDateChange, 
             <div className="flex items-center gap-1.5">
               <Wallet size={13} className="text-emerald-300" />
               <span className="text-slate-200">Brüt:</span>
-              <span className="num font-semibold">{mask(result.totalGross)} TL</span>
+              <span className="num font-semibold text-white">{mask(result.totalGross)} TL</span>
             </div>
             <div className="flex items-center gap-1.5">
               <TrendingDown size={13} className="text-red-200" />
               <span className="text-slate-200">Kesinti:</span>
-              <span className="num font-semibold">{mask(result.totalDeductions)} TL</span>
+              <span className="num font-semibold text-white">{mask(result.totalDeductions)} TL</span>
             </div>
           </div>
           {!isNetSalaryMode && (
