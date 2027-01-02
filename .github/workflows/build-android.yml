@@ -24,11 +24,11 @@ jobs:
       - name: Setup Android, Icon and AdMob
         run: |
           npx cap add android
-          mkdir -p resources
-          cp public/pwa-512x512.png resources/icon.png
-          npx @capacitor/assets generate --android
-          sed -i 's/versionCode 1/versionCode 2/g' android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "1.1"/g' android/app/build.gradle
+          mkdir -p assets
+          cp public/pwa-512x512.png assets/icon.png
+          npx @capacitor/assets generate --android --iconBackgroundColor '#1e3a8a'
+          sed -i 's/versionCode 1/versionCode 3/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.2"/g' android/app/build.gradle
           sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4684022422794312~5119886036"/>\n    </application>|g' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Build APK and AAB
